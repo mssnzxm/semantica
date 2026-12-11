@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OntoForge 本体工坊 · 业务本体管理与工业知识图谱 · 交互式 PRD</title>
+<style>
+:root{
+  --bg:#eef1f6; --panel:#ffffff; --panel-2:#f7f9fc; --line:#e2e7f0; --line-2:#eef2f8;
+  --ink:#0f172a; --ink-2:#334155; --muted:#6b7a90; --faint:#94a3b8;
+  --brand:#1f4fe0; --brand-ink:#1639a8; --brand-soft:#eaf0ff;
+  --teal:#0d9488; --teal-soft:#e6f7f4;
+  --violet:#7c3aed; --violet-soft:#f2ecff;
+  --amber:#b45309; --amber-soft:#fff5e6;
+  --red:#c81e3a; --red-soft:#ffedf0;
+  --green:#0f7a4d; --green-soft:#e9f8f0;
+  --code:#0b1220;
+  --r:10px; --r-lg:14px;
+  --sh:0 1px 2px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.18);
+  --sh-lg:0 24px 60px -20px rgba(15,23,42,.28);
+  --sans:-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);color:var(--ink);background:var(--bg);
+  font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+h1,h2,h3,h4,h5{margin:0;line-height:1.35;font-weight:650;letter-spacing:-.01em}
+p{margin:0 0 .7em}
+p:last-child{margin-bottom:0}
+ul,ol{margin:.2em 0 .8em;padding-left:1.3em}
+li{margin:.2em 0}
+code{font-family:var(--mono);font-size:.86em;background:#f1f4fa;color:#1e3a8a;padding:1px 5px;border-radius:4px}
+a{color:var(--brand);text-decoration:none}
+::selection{background:#cfdcff}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+
+/* ============ 顶部全局栏 ============ */
+.topbar{
+  position:sticky;top:0;z-index:60;height:58px;display:flex;align-items:center;gap:14px;
+  padding:0 18px;background:#0b1220;color:#e8eefb;border-bottom:1px solid #1c2942;
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.02em;font-size:15px;white-space:nowrap}
+.brand .logo{
+  width:26px;height:26px;border-radius:7px;display:grid;place-items:center;
+  background:linear-gradient(140deg,#3b6bff,#12c2b0);color:#fff;font-size:13px;font-weight:800;
+  box-shadow:0 0 0 1px rgba(255,255,255,.15) inset;
+}
+.brand small{font-weight:500;color:#8ea3c6;font-size:11px;letter-spacing:.02em}
+.topbar .sep{width:1px;height:24px;background:#243352}
+.topbar .doc-title{font-size:12.5px;color:#9db0d0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .spacer{flex:1}
+.tb-chip{
+  display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;background:#16233a;color:#b9cbe8;border:1px solid #243657;white-space:nowrap
+}
+.tb-chip .dot{width:6px;height:6px;border-radius:50%;background:#22d3a7;box-shadow:0 0 0 3px rgba(34,211,167,.18)}
+.seg{display:flex;background:#16233a;border:1px solid #243657;border-radius:8px;padding:2px;gap:2px}
+.seg button{
+  height:24px;padding:0 11px;border-radius:6px;font-size:12px;font-weight:600;color:#9db0d0;
+  transition:.15s;
+}
+.seg button[aria-pressed="true"]{background:#2b4a86;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.seg button:hover{color:#e8eefb}
+
+/* ============ 主体双栏 ============ */
+.app-grid{
+  display:grid;grid-template-columns:minmax(0,1.32fr) minmax(380px,1fr);
+  gap:16px;padding:16px;align-items:start;max-width:2200px;margin:0 auto;
+}
+.proto-col{position:sticky;top:74px;min-width:0}
+.doc-col{min-width:0}
+
+/* ============ 浏览器外框 ============ */
+.browser{
+  background:#fff;border:1px solid #cfd8e6;border-radius:12px;overflow:hidden;
+  box-shadow:var(--sh-lg);display:flex;flex-direction:column;height:calc(100vh - 96px);min-height:560px;
+}
+.browser-bar{
+  height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#f1f4f9;
+  border-bottom:1px solid #e2e7f0;flex:0 0 auto;
+}
+.lights{display:flex;gap:5px}
+.lights i{width:9px;height:9px;border-radius:50%;display:block}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.urlbar{
+  flex:1;height:23px;background:#fff;border:1px solid #e2e7f0;border-radius:6px;
+  display:flex;align-items:center;gap:6px;padding:0 8px;font-size:11px;color:#7a879b;font-family:var(--mono);
+  overflow:hidden;white-space:nowrap;
+}
+.urlbar b{color:#0f172a;font-weight:600}
+.browser-body{flex:1;display:flex;min-height:0;overflow:hidden;background:#f8fafc}
+
+/* 产品内左侧导航 */
+.pnav{
+  width:196px;flex:0 0 196px;background:#0f1a2e;color:#c7d4ea;display:flex;flex-direction:column;
+  padding:12px 10px;gap:2px;overflow-y:auto;
+}
+.pnav .ws{
+  display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:#17253d;margin-bottom:8px;
+}
+.pnav .ws .av{width:24px;height:24px;border-radius:6px;background:linear-gradient(140deg,#3b6bff,#12c2b0);display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.pnav .ws .nm{font-size:12px;font-weight:650;color:#eff4ff;line-height:1.2}
+.pnav .ws .sb{font-size:10px;color:#7f93b5}
+.pnav .grp{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#63769a;padding:10px 8px 4px;font-weight:700}
+.pnav button.nav-item{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 8px;border-radius:7px;
+  font-size:12.5px;color:#b6c6e0;transition:.15s;line-height:1.3;
+}
+.pnav button.nav-item:hover{background:#17253d;color:#fff}
+.pnav button.nav-item[aria-current="page"]{background:#24406f;color:#fff;font-weight:600;box-shadow:inset 2px 0 0 #5b8cff}
+.pnav .nav-ico{width:15px;text-align:center;font-size:12px;opacity:.85;flex:0 0 15px}
+.pnav .badge{margin-left:auto;font-size:10px;background:#c0392b;color:#fff;padding:0 5px;border-radius:999px;height:15px;display:grid;place-items:center;font-weight:700}
+.pnav .nav-foot{margin-top:auto;padding-top:10px;border-top:1px solid #1d2c47;font-size:10.5px;color:#63769a}
+
+/* 产品内容区 */
+.pmain{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:#f8fafc}
+.phead{
+  height:48px;flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:0 14px;
+  background:#fff;border-bottom:1px solid var(--line);
+}
+.phead h4{font-size:13.5px}
+.phead .crumb{font-size:11px;color:var(--muted)}
+.pbody{flex:1;overflow-y:auto;padding:14px;min-height:0}
+.pbody::-webkit-scrollbar,.pnav::-webkit-scrollbar,.doc-body::-webkit-scrollbar,.scroll-x::-webkit-scrollbar{width:9px;height:9px}
+.pbody::-webkit-scrollbar-thumb,.pnav::-webkit-scrollbar-thumb,.doc-body::-webkit-scrollbar-thumb,.scroll-x::-webkit-scrollbar-thumb{background:#c9d3e2;border-radius:9px;border:2px solid transparent;background-clip:content-box}
+.pheader-actions{margin-left:auto;display:flex;gap:6px;align-items:center}/* ============ 通用组件（原型内） ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 11px;
+  border-radius:7px;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  transition:.15s;white-space:nowrap;
+}
+.btn:hover{background:#f4f7fc;border-color:#cdd7e6;color:var(--ink)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 1px 2px rgba(31,79,224,.3)}
+.btn.primary:hover{background:var(--brand-ink);border-color:var(--brand-ink)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{background:#eef2f8;color:var(--ink)}
+.btn.danger{background:#fff;border-color:#f3c2cb;color:var(--red)}
+.btn.danger:hover{background:var(--red-soft)}
+.btn.sm{height:24px;padding:0 8px;font-size:11.5px;border-radius:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.block{width:100%}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.card-h{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line-2)}
+.card-h h5{font-size:12.5px}
+.card-h .sub{font-size:11px;color:var(--muted)}
+.card-h .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.card-b{padding:12px}
+.card-b.tight{padding:0}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row{display:flex;align-items:center;gap:8px}
+.row.wrap{flex-wrap:wrap}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.muted{color:var(--muted)}
+.tiny{font-size:11px}
+.mono{font-family:var(--mono)}
+
+.chip{
+  display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:5px;
+  font-size:10.5px;font-weight:650;letter-spacing:.01em;white-space:nowrap;
+  background:#eef2f8;color:#475569;border:1px solid transparent;
+}
+.chip.blue{background:var(--brand-soft);color:#1c3fb0}
+.chip.teal{background:var(--teal-soft);color:#0b7268}
+.chip.violet{background:var(--violet-soft);color:#6a2fd0}
+.chip.amber{background:var(--amber-soft);color:#96500a}
+.chip.red{background:var(--red-soft);color:#a81630}
+.chip.green{background:var(--green-soft);color:#0b6339}
+.chip.line{background:#fff;border-color:var(--line);color:var(--muted)}
+.chip .d{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.8}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:9px 10px}
+.kpi .k{font-size:10.5px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+.kpi .v small{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+.kpi .d{font-size:10.5px;color:var(--faint)}
+.kpi .d.up{color:var(--green)}.kpi .d.warn{color:var(--amber)}
+
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{
+  text-align:left;font-weight:650;color:var(--muted);font-size:10.5px;letter-spacing:.03em;
+  padding:7px 9px;background:#f7f9fc;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.tbl td{padding:7px 9px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr{transition:.12s}
+.tbl tbody tr:hover{background:#f9fbff}
+.tbl tr.sel{background:#edf3ff!important;box-shadow:inset 2px 0 0 var(--brand)}
+.tbl tr.clickable{cursor:pointer}
+.scroll-x{overflow-x:auto}
+
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.field label{font-size:11px;font-weight:650;color:var(--ink-2)}
+.field .hint{font-size:10.5px;color:var(--muted)}
+.inp,.sel{
+  height:29px;border:1px solid var(--line);border-radius:7px;padding:0 8px;background:#fff;
+  font-size:12px;width:100%;transition:.15s;
+}
+.inp:focus,.sel:focus{outline:none;border-color:#93aef7;box-shadow:0 0 0 3px rgba(31,79,224,.11)}
+.inp.err{border-color:#e79baa;box-shadow:0 0 0 3px rgba(200,30,58,.09)}
+.sel{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#94a3b8 50%),linear-gradient(135deg,#94a3b8 50%,transparent 50%);
+  background-position:calc(100% - 13px) 12px,calc(100% - 9px) 12px;background-size:4px 4px,4px 4px;background-repeat:no-repeat;padding-right:24px}
+
+.switch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;font-size:11.5px}
+.sw{width:34px;height:19px;border-radius:999px;background:#cbd5e1;position:relative;transition:.18s;flex:0 0 auto;padding:0;border:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw[aria-checked="true"]{background:var(--brand)}
+.sw[aria-checked="true"]::after{transform:translateX(14px)}
+
+/* 方法论步骤条 */
+.steps{display:flex;align-items:center;gap:0;padding:0;margin:0;list-style:none;overflow-x:auto}
+.steps li{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--faint);white-space:nowrap}
+.steps li .n{
+  width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;font-weight:700;
+  background:#eef2f8;color:#8496ad;border:1px solid #e2e7f0;
+}
+.steps li.done .n{background:var(--green-soft);color:var(--green);border-color:#bfe8d4}
+.steps li.cur .n{background:var(--brand);color:#fff;border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,79,224,.14)}
+.steps li.done,.steps li.cur{color:var(--ink-2);font-weight:600}
+.steps li .ln{width:16px;height:1px;background:#dfe6f0;margin:0 5px}
+
+/* 树 */
+.tree{font-size:11.5px;padding:4px}
+.tree-node{display:flex;align-items:center;gap:5px;height:26px;padding:0 6px;border-radius:6px;cursor:pointer;user-select:none}
+.tree-node:hover{background:#f2f6fd}
+.tree-node.sel{background:#e8f0ff;color:var(--brand-ink);font-weight:650}
+.tree-node .tw{width:12px;color:var(--faint);font-size:9px;flex:0 0 12px;text-align:center}
+.tree-node .ic{font-size:10px;opacity:.8}
+.tree-node .cnt{margin-left:auto;font-size:10px;color:var(--faint);font-family:var(--mono)}
+.tree-children{margin-left:13px;border-left:1px dashed #e2e7f0;padding-left:2px}
+.tree-children[hidden]{display:none}
+
+/* 图谱画布 */
+.graph-wrap{position:relative;background:radial-gradient(circle at 30% 20%,#ffffff,#f2f6fc 70%);border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.graph-svg{display:block;width:100%;height:auto;cursor:grab}
+.graph-svg .edge{stroke:#c3d0e2;stroke-width:1.2;fill:none}
+.graph-svg .edge.hl{stroke:#4f7cf7;stroke-width:2.2}
+.graph-svg .edge.dim{opacity:.25}
+.graph-svg .nlabel{font-size:8px;fill:#334155;font-weight:600;pointer-events:none}
+.graph-svg .node{cursor:pointer}
+.graph-svg .node circle{stroke:#fff;stroke-width:1.8;transition:.15s}
+.graph-svg .node:hover circle{stroke:#1f4fe0;stroke-width:2.6}
+.graph-svg .node.sel circle{stroke:#1f4fe0;stroke-width:3}
+.graph-svg .node.dim{opacity:.22}
+.graph-tools{
+  position:absolute;top:8px;left:8px;display:flex;gap:4px;background:rgba(255,255,255,.94);
+  border:1px solid var(--line);border-radius:7px;padding:3px;box-shadow:0 2px 8px rgba(15,23,42,.07)
+}
+.graph-tools button{width:24px;height:22px;border-radius:5px;font-size:11px;color:var(--ink-2);display:grid;place-items:center}
+.graph-tools button:hover{background:#eef2f8}
+.graph-tools button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand-ink)}
+.graph-legend{position:absolute;bottom:8px;left:8px;display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:9.5px;color:var(--ink-2)}
+.graph-legend span{display:inline-flex;align-items:center;gap:4px}
+.graph-legend i{width:7px;height:7px;border-radius:50%;display:block}
+
+/* 提示条 */
+.note{display:flex;gap:8px;padding:8px 10px;border-radius:8px;font-size:11px;line-height:1.55;border:1px solid}
+.note.info{background:#f0f5ff;border-color:#d6e2ff;color:#1e3a8a}
+.note.warn{background:var(--amber-soft);border-color:#f6dfbc;color:#8a4b09}
+.note.ok{background:var(--green-soft);border-color:#c6ead8;color:#0b6339}
+.note.bad{background:var(--red-soft);border-color:#f6cbd4;color:#9c152b}
+.note .ni{flex:0 0 auto;font-weight:700}
+
+/* 进度 */
+.bar{height:5px;background:#e8eef7;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#5b8cff,#12c2b0);border-radius:99px;transition:width .5s}
+.bar.sm{height:3px}
+
+/* toast */
+.toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  background:#0f1a2e;color:#eef4ff;font-size:12px;padding:8px 14px;border-radius:9px;
+  box-shadow:0 12px 30px -8px rgba(0,0,0,.45);display:flex;align-items:center;gap:7px;
+  animation:tin .22s ease-out;max-width:420px;
+}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.toast.ok .ti{color:#2ee6b0}.toast.bad .ti{color:#ff8797}.toast.info .ti{color:#7fa9ff}
+
+/* modal */
+.modal-mask{position:fixed;inset:0;background:rgba(10,18,32,.5);z-index:150;display:grid;place-items:center;padding:20px;animation:fade .15s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:14px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);width:min(480px,100%);max-height:86vh;overflow:auto;animation:tin .18s}
+.modal-h{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.modal-h h4{font-size:14px}
+.modal-h button{margin-left:auto;color:var(--muted);font-size:15px;line-height:1}
+.modal-b{padding:14px 16px}
+.modal-f{padding:11px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:#fafbfd;border-radius:0 0 14px 14px}/* ============ 右侧文档 ============ */
+.doc{
+  background:#fff;border:1px solid #dbe3ef;border-radius:12px;box-shadow:var(--sh);
+  display:flex;flex-direction:column;height:calc(100vh - 96px);min-height:560px;overflow:hidden;
+}
+.doc-top{padding:12px 16px 0;border-bottom:1px solid var(--line);flex:0 0 auto;background:#fff}
+.doc-meta{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px}
+.doc-meta h2{font-size:16px;letter-spacing:-.02em;line-height:1.3}
+.doc-meta .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.doc-meta .right{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.doctabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.doctabs::-webkit-scrollbar{display:none}
+.doctabs button{
+  padding:7px 11px 8px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;
+  white-space:nowrap;transition:.15s;border-radius:6px 6px 0 0;
+}
+.doctabs button:hover{color:var(--ink);background:#f6f9fe}
+.doctabs button[aria-selected="true"]{color:var(--brand-ink);border-bottom-color:var(--brand);background:#f4f8ff}
+.doc-body{flex:1;overflow-y:auto;padding:16px 18px 60px;min-height:0;scroll-behavior:smooth}
+.doc-pane[hidden]{display:none}
+
+.doc-body h3{font-size:14px;margin:20px 0 8px;padding-top:6px;letter-spacing:-.01em}
+.doc-body h3:first-child{margin-top:0;padding-top:0}
+.doc-body h4{font-size:12.5px;margin:14px 0 5px;color:#1e293b}
+.doc-body p,.doc-body li{font-size:12.5px;color:#334155;line-height:1.72}
+.doc-body ul,.doc-body ol{padding-left:18px}
+.doc-body strong{color:var(--ink);font-weight:650}
+.doc-body hr{border:none;border-top:1px solid var(--line-2);margin:18px 0}
+.doc-body .lead{font-size:13px;color:#475569;line-height:1.75}
+
+.ftag{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;font-family:var(--mono);
+  background:#0f1a2e;color:#8fb4ff;padding:1px 6px;border-radius:4px;vertical-align:1px;letter-spacing:.02em}
+
+/* feature section 联动高亮 */
+.feature-section{
+  border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0 14px;
+  background:#fff;transition:.35s;scroll-margin-top:80px;
+}
+.feature-section>h3{margin:0 0 6px;padding:0;font-size:13.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.feature-section .fs-meta{font-size:10.5px;color:var(--muted);margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap}
+.feature-section.flash{border-color:#7ba0ff;box-shadow:0 0 0 4px rgba(31,79,224,.12);background:#fbfdff}
+.proto-flash{animation:pflash 1.4s ease-out}
+@keyframes pflash{0%{box-shadow:0 0 0 0 rgba(31,79,224,.5)}60%{box-shadow:0 0 0 6px rgba(31,79,224,.12)}100%{box-shadow:0 0 0 0 rgba(31,79,224,0)}}
+
+.doc-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin:8px 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.doc-tbl th{background:#f6f8fc;text-align:left;padding:6px 8px;font-size:10.5px;color:var(--muted);font-weight:650;border-bottom:1px solid var(--line);border-right:1px solid var(--line-2)}
+.doc-tbl td{padding:6px 8px;border-bottom:1px solid var(--line-2);border-right:1px solid var(--line-2);vertical-align:top;color:#334155;line-height:1.55}
+.doc-tbl tr:last-child td{border-bottom:none}
+.doc-tbl th:last-child,.doc-tbl td:last-child{border-right:none}
+.doc-tbl td b{color:var(--ink)}
+
+.rules-list{list-style:none;padding:0;margin:6px 0}
+.rules-list li{position:relative;padding-left:16px;margin:4px 0;font-size:12px;color:#334155}
+.rules-list li::before{content:"";position:absolute;left:3px;top:9px;width:5px;height:5px;border-radius:2px;background:#93aef7}
+.rules-list.bad li::before{background:#e79baa}
+.rules-list.ok li::before{background:#8fd3b3}
+
+.flowline{display:flex;flex-direction:column;gap:0;margin:8px 0 12px}
+.flowline .fl{display:flex;gap:8px;font-size:11.5px;color:#334155;padding:3px 0}
+.flowline .fl .fn{flex:0 0 16px;height:16px;border-radius:4px;background:#eef2f8;color:#64748b;font-size:9.5px;font-weight:700;display:grid;place-items:center;margin-top:2px}
+.flowline .fl b{color:var(--ink)}
+
+.pill{display:inline-block;font-size:10px;font-weight:650;padding:0 6px;border-radius:4px;background:#eef2f8;color:#475569}
+.pill.g{background:var(--green-soft);color:var(--green)}
+.pill.a{background:var(--amber-soft);color:var(--amber)}
+.pill.r{background:var(--red-soft);color:var(--red)}
+.pill.b{background:var(--brand-soft);color:var(--brand-ink)}
+
+.linkbtn{color:var(--brand);font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.linkbtn:hover{color:var(--brand-ink)}
+
+/* 页面级空/加载 */
+.empty{text-align:center;padding:22px 10px;color:var(--muted);font-size:11.5px}
+.empty .ei{font-size:22px;opacity:.4;display:block;margin-bottom:4px}
+.skel{background:linear-gradient(90deg,#eef2f8 25%,#f7f9fc 50%,#eef2f8 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:4px;height:10px}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ============ 文本模式 ============ */
+body.textmode{background:#f2f4f8}
+body.textmode .app-grid{display:block;max-width:900px;padding:20px}
+body.textmode .proto-col{display:none}
+body.textmode .doc{height:auto;min-height:0;box-shadow:none}
+body.textmode .doc-body{overflow:visible;padding-bottom:20px}
+body.textmode .doc-pane[hidden]{display:block!important}
+body.textmode .doctabs{display:none}
+body.textmode .doc-tab-title{display:block}
+body.textmode #embedded-proto{display:block!important}
+body.textmode .split-only{display:none!important}
+.doc-tab-title{display:none;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:700;margin:26px 0 6px;border-top:1px solid var(--line);padding-top:14px}
+.doc-pane>h3.doc-tab-title:first-child{margin-top:0;border-top:none;padding-top:0}
+
+/* 内嵌原型（文本模式） */
+.embedded-proto{display:none;border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden;background:#fff}
+.embedded-proto .ep-bar{background:#f1f4f9;border-bottom:1px solid var(--line);padding:4px 9px;font-size:10px;color:var(--muted);font-family:var(--mono)}
+.embedded-proto .ep-inner{height:320px;overflow:auto;background:#f8fafc;padding:10px}
+
+/* 响应式 */
+@media(max-width:1180px){
+  .app-grid{grid-template-columns:1fr}
+  .proto-col{position:static}
+  .browser,.doc{height:auto}
+  .browser{height:640px}
+  .doc{height:auto;max-height:none}
+  .doc-body{overflow:visible}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .pnav{width:168px;flex-basis:168px}
+}
+@media(max-width:760px){
+  .topbar{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}
+  .topbar .doc-title{display:none}
+  .app-grid{padding:10px;gap:10px}
+  .browser{height:600px}
+  .browser-body{flex-direction:column}
+  .pnav{width:100%;flex:0 0 auto;flex-direction:row;overflow-x:auto;padding:6px;gap:4px}
+  .pnav .ws,.pnav .grp,.pnav .nav-foot{display:none}
+  .pnav button.nav-item{width:auto;white-space:nowrap;padding:5px 8px}
+  .pnav button.nav-item[aria-current="page"]{box-shadow:none}
+  .pnav .badge{display:none}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .doc-top{padding:10px 12px 0}
+  .doc-body{padding:12px 12px 40px}
+  .doc-meta{flex-wrap:wrap}
+}
+@media print{
+  body{background:#fff}
+  .topbar,.proto-col,.doctabs,.graph-tools,.split-only,.toast-wrap{display:none!important}
+  .app-grid{display:block;padding:0;max-width:none}
+  .doc{border:none;box-shadow:none;height:auto}
+  .doc-body{overflow:visible;padding:0}
+  .doc-pane[hidden]{display:block!important}
+  .feature-section{break-inside:avoid;border-color:#ddd}
+  .embedded-proto{display:block!important}
+  a[href]:after{content:""}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="logo">OF</span><span>OntoForge 本体工坊<small style="display:block">Ontology &amp; Knowledge Graph Studio</small></span></div>
+  <div class="sep split-only"></div>
+  <div class="doc-title split-only">交互式 PRD · 业务本体管理 + 工业级知识图谱 · v1.3 · 评审中</div>
+  <div class="spacer"></div>
+  <span class="tb-chip split-only"><span class="dot"></span>原型可交互</span>
+  <div class="seg" role="group" aria-label="视图模式">
+    <button id="mode-split" aria-pressed="true" onclick="setMode('split')">对照视图</button>
+    <button id="mode-text" aria-pressed="false" onclick="setMode('text')">文档模式</button>
+  </div>
+  <button class="tb-chip" onclick="window.print()" title="打印 / 导出 PDF">打印</button>
+</div>
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div><div class="app-grid">
+  <!-- ================= 左侧原型 ================= -->
+  <section class="proto-col" aria-label="产品原型">
+    <div class="browser">
+      <div class="browser-bar">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <div class="urlbar">https://<b>ontoforge</b>.corp.cn/workspace/<span id="urlPath">dashboard</span></div>
+        <span class="chip line" style="font-size:10px">桌面端</span>
+      </div>
+      <div class="browser-body">
+        <nav class="pnav" aria-label="产品导航">
+          <div class="ws">
+            <div class="av">风</div>
+            <div><div class="nm">风电装备制造</div><div class="sb">本体空间 · 三级</div></div>
+          </div>
+          <div class="grp">总览</div>
+          <button class="nav-item" data-page="dashboard" aria-current="page"><span class="nav-ico">◱</span>工作台</button>
+          <div class="grp">本体设计</div>
+          <button class="nav-item" data-page="glossary"><span class="nav-ico">≡</span>术语与词表<span class="badge" id="navGlossaryBadge">3</span></button>
+          <button class="nav-item" data-page="classes"><span class="nav-ico">◇</span>类与层级</button>
+          <button class="nav-item" data-page="props"><span class="nav-ico">⇄</span>属性与关系<span class="badge" id="navPropBadge">2</span></button>
+          <button class="nav-item" data-page="validate"><span class="nav-ico">✓</span>质量门禁</button>
+          <button class="nav-item" data-page="review"><span class="nav-ico">⎇</span>评审与发布</button>
+          <div class="grp">数据与图谱</div>
+          <button class="nav-item" data-page="mapping"><span class="nav-ico">⇥</span>数据构建</button>
+          <button class="nav-item" data-page="fusion"><span class="nav-ico">◎</span>实体融合</button>
+          <button class="nav-item" data-page="graph"><span class="nav-ico">⁂</span>图谱探索</button>
+          <div class="nav-foot">方法论：METHONTOLOGY<br>+ 斯坦福七步法<br><br>当前版本 <b style="color:#9db0d0">v1.2.0</b><br>草稿 v1.3.0-draft</div>
+        </nav>
+        <div class="pmain">
+          <div class="phead">
+            <h4 id="pageTitle">工作台</h4>
+            <span class="crumb" id="pageCrumb">总览</span>
+            <div class="pheader-actions" id="pageActions"></div>
+          </div>
+          <div class="pbody" id="pbody">
+
+            <!-- ============ 工作台 ============ -->
+            <div class="page" data-page="dashboard">
+              <div class="note info" id="dashBanner"><span class="ni">▸</span><span><b>本体 v1.3.0-draft</b> 正在设计中。质量门禁 4 项未通过，需修复后才能提交评审。预计覆盖 <b>12 个业务域</b>。</span></div>
+              <div class="kpi-grid mt12">
+                <div class="kpi"><div class="k">业务概念</div><div class="v" id="kpiConcepts">248</div><div class="d up">↑ 12 本周新增</div></div>
+                <div class="kpi"><div class="k">关系类型</div><div class="v">63</div><div class="d">其中 9 条有基数约束</div></div>
+                <div class="kpi"><div class="k">图谱实体</div><div class="v">1.84<small>M</small></div><div class="d warn" id="kpiFusion">待消歧 3 组</div></div>
+                <div class="kpi"><div class="k">门禁通过率</div><div class="v" id="kpiGate">78<small>%</small></div><div class="d" id="kpiGateHint">18 项规则 · 4 项失败</div></div>
+              </div>
+
+              <div class="grid2 mt12">
+                <div class="card">
+                  <div class="card-h"><h5>方法论进度</h5><span class="chip blue" id="methodPct">62%</span></div>
+                  <div class="card-b">
+                    <ul class="steps" id="methodSteps" style="flex-direction:column;align-items:stretch;gap:6px">
+                      <li class="done"><span class="n">1</span>确定领域与范围<span class="ln" style="display:none"></span></li>
+                      <li class="done"><span class="n">2</span>复用既有本体</li>
+                      <li class="done"><span class="n">3</span>枚举重要术语</li>
+                      <li class="cur"><span class="n">4</span>定义类与层级</li>
+                      <li><span class="n">5</span>定义属性与约束</li>
+                      <li><span class="n">6</span>形式化校验</li>
+                      <li><span class="n">7</span>评审与发布</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-h"><h5>待处理</h5><span class="sub">按阻塞程度</span></div>
+                  <div class="card-b tight">
+                    <table class="tbl">
+                      <tbody id="todoBody">
+                        <tr class="clickable" onclick="go('glossary')"><td><span class="chip red"><span class="d"></span>冲突</span></td><td>“机舱”存在 2 个候选定义</td><td class="muted tiny">术语</td></tr>
+                        <tr class="clickable" onclick="go('props')"><td><span class="chip amber">必填</span></td><td>2 个属性缺少值域约束</td><td class="muted tiny">属性</td></tr>
+                        <tr class="clickable" onclick="go('validate')"><td><span class="chip red"><span class="d"></span>失败</span></td><td>规则 R-014 环检测未通过</td><td class="muted tiny">门禁</td></tr>
+                        <tr class="clickable" onclick="go('fusion')"><td><span class="chip blue">融合</span></td><td>3 组实体待人工确认</td><td class="muted tiny">图谱</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card mt12">
+                <div class="card-h"><h5>本体资产健康度</h5><span class="right"><span class="tiny muted">近 7 天</span></span></div>
+                <div class="card-b">
+                  <div class="row" style="justify-content:space-between;font-size:11px"><span>语义完整性</span><span class="mono">91%</span></div>
+                  <div class="bar mt8"><i style="width:91%"></i></div>
+                  <div class="row mt12" style="justify-content:space-between;font-size:11px"><span>约束覆盖率</span><span class="mono">76%</span></div>
+                  <div class="bar mt8"><i style="width:76%"></i></div>
+                  <div class="row mt12" style="justify-content:space-between;font-size:11px"><span>实体消歧完成度</span><span class="mono">64%</span></div>
+                  <div class="bar mt8"><i style="width:64%"></i></div>
+                </div>
+              </div>
+            </div><!-- ============ 术语与词表 ============ -->
+            <div class="page" data-page="glossary" hidden>
+              <div class="row wrap" style="gap:6px">
+                <input class="inp" id="glossSearch" placeholder="搜索术语 / 英文 / 同义词" style="max-width:200px;height:27px" oninput="renderGlossary()">
+                <div class="seg" style="background:#eef2f8;border-color:#e2e7f0">
+                  <button data-gfilter="all" aria-pressed="true" onclick="setGlossFilter('all')" style="color:#475569">全部</button>
+                  <button data-gfilter="conflict" aria-pressed="false" onclick="setGlossFilter('conflict')" style="color:#475569">冲突 <span id="gconfCnt">2</span></button>
+                  <button data-gfilter="draft" aria-pressed="false" onclick="setGlossFilter('draft')" style="color:#475569">待定义</button>
+                </div>
+                <button class="btn sm primary" style="margin-left:auto" onclick="openTermModal()">+ 新建术语</button>
+              </div>
+
+              <div class="note warn mt8" id="glossBanner"><span class="ni">!</span><span><b>2 组术语冲突</b>：同名不同义或一义多名会导致同一个业务对象在图中分裂。发布前必须收敛为唯一词条。</span></div>
+
+              <div class="card mt8">
+                <div class="card-b tight scroll-x">
+                  <table class="tbl">
+                    <thead><tr><th>术语</th><th>英文 / IRI 片段</th><th>业务定义</th><th>同义词</th><th>状态</th></tr></thead>
+                    <tbody id="glossaryBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card mt12" id="conflictCard">
+                <div class="card-h"><h5>冲突消解 · 机舱</h5><span class="chip red">同名不同义</span><span class="right tiny muted">来源：整机设计部 / 运维服务部</span></div>
+                <div class="card-b">
+                  <p class="tiny muted" style="margin-bottom:8px">两个部门的“机舱”指向不同粒度对象。请选择主定义，另一个降级为同义词或拆分为独立类。</p>
+                  <div id="conflictOptions"></div>
+                  <div class="row mt8">
+                    <label class="row tiny" style="gap:5px"><input type="radio" name="cmode" value="syn" checked onchange="syncConflictMode()">合并为同义词</label>
+                    <label class="row tiny" style="gap:5px"><input type="radio" name="cmode" value="split" onchange="syncConflictMode()">拆分为两个类</label>
+                    <button class="btn sm primary" style="margin-left:auto" onclick="resolveConflict()" id="btnResolve">确认消解</button>
+                  </div>
+                  <div class="note info mt8" id="splitHint" hidden><span class="ni">▸</span><span>拆分后将创建 <code>Nacelle</code> 与 <code>NacelleAssembly</code> 两个类，并用 <code>partOf</code> 关联，需在属性页补充约束。</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============ 类与层级 ============ -->
+            <div class="page" data-page="classes" hidden>
+              <div class="row" style="gap:6px">
+                <span class="chip teal">OWL 2 DL</span>
+                <span class="tiny muted">层级深度 4 / 上限 5</span>
+                <span class="tiny muted">· 248 类</span>
+                <button class="btn sm" style="margin-left:auto" onclick="openClassModal()">+ 新建类</button>
+              </div>
+              <div class="mt8" style="display:grid;grid-template-columns:210px minmax(0,1fr);gap:10px;align-items:start">
+                <div class="card"><div class="card-b tight"><div class="tree" id="classTree"></div></div></div>
+                <div class="card">
+                  <div class="card-h"><h5 id="clsName">WindTurbine · 风电机组</h5><span class="chip blue" id="clsTag">核心类</span></div>
+                  <div class="card-b">
+                    <div class="grid2">
+                      <div class="field"><label>中文标签</label><input class="inp" id="clsLabel" value="风电机组" oninput="markDirty('cls')"></div>
+                      <div class="field"><label>IRI</label><input class="inp mono" id="clsIri" value="wt:WindTurbine" readonly style="background:#f7f9fc;color:#64748b"></div>
+                    </div>
+                    <div class="field"><label>业务定义</label><textarea class="inp" rows="2" style="height:auto;padding:6px 8px;resize:vertical" id="clsDef" oninput="markDirty('cls')">将风能转换为电能的完整装备单元，是资产管理、工单与备件的主对象。</textarea></div>
+                    <div class="grid2">
+                      <div class="field"><label>直接父类</label>
+                        <select class="sel" id="clsParent" onchange="onClassParentChange()">
+                          <option>Equipment（设备）</option><option>PhysicalAsset（物理资产）</option>
+                          <option>—（顶层）</option>
+                        </select>
+                      </div>
+                      <div class="field"><label>等价/不相交类</label><input class="inp" value="disjointWith: 软件系统" oninput="markDirty('cls')"></div>
+                    </div>
+                    <div class="row wrap" style="gap:4px;margin-bottom:8px">
+                      <span class="tiny muted">已挂载属性 11 ·</span>
+                      <span class="chip line">hasSerialNumber</span><span class="chip line">ratedPower</span>
+                      <span class="chip line">locatedIn</span><span class="chip line">partOf</span><span class="chip line">+7</span>
+                    </div>
+                    <div class="note info" id="classWarn" hidden><span class="ni">▸</span><span>切换父类后，子类 <code>OffshoreTurbine</code> 的继承属性将重新计算，可能引入 2 条冲突约束。</span></div>
+                    <div class="row" style="justify-content:flex-end;gap:6px" class="mt8">
+                      <button class="btn sm ghost" onclick="resetClass()">还原</button>
+                      <button class="btn sm primary" onclick="saveClass()">保存修改</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card mt12">
+                <div class="card-h"><h5>层级质量</h5><span class="right tiny muted">实时检测</span></div>
+                <div class="card-b" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px">
+                  <div class="row tiny"><span class="chip green">通过</span>无循环继承</div>
+                  <div class="row tiny"><span class="chip green">通过</span>无孤立叶子类</div>
+                  <div class="row tiny"><span class="chip amber">提示</span>3 个类仅 1 个实例，建议合并</div>
+                  <div class="row tiny"><span class="chip amber">提示</span><span id="depthHint">Depth 4 接近建议上限</span></div>
+                </div>
+              </div>
+            </div><!-- ============ 属性与关系 ============ -->
+            <div class="page" data-page="props" hidden>
+              <div class="row" style="gap:6px">
+                <input class="inp" id="propSearch" placeholder="搜索属性" style="max-width:180px;height:27px" oninput="renderProps()">
+                <span class="chip amber" id="propIssueChip">2 项待修复</span>
+                <button class="btn sm primary" style="margin-left:auto" onclick="openPropModal()">+ 新建属性</button>
+              </div>
+              <div class="card mt8">
+                <div class="card-b tight scroll-x">
+                  <table class="tbl">
+                    <thead><tr><th>属性</th><th>类型</th><th>定义域 → 值域</th><th>基数</th><th>必填</th><th>状态</th></tr></thead>
+                    <tbody id="propBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card mt12" id="propEditor">
+                <div class="card-h"><h5 id="propEdTitle">ratedPower · 额定功率</h5><span class="chip line" id="propEdKind">数据属性</span>
+                  <span class="right"><span class="tiny muted" id="propDirtyHint"></span></span></div>
+                <div class="card-b">
+                  <div class="grid2">
+                    <div class="field"><label>属性名（camelCase）</label><input class="inp mono" id="propName" value="ratedPower" oninput="markPropDirty()"></div>
+                    <div class="field"><label>数据类型</label>
+                      <select class="sel" id="propRange" onchange="markPropDirty();checkPropRange()">
+                        <option>Decimal（数值）</option><option>String（字符串）</option>
+                        <option>Date（日期）</option><option>Enum（枚举）</option><option>Object → Class</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid2">
+                    <div class="field"><label>定义域 Domain</label>
+                      <select class="sel" id="propDomain" onchange="markPropDirty()"><option>WindTurbine</option><option>Component</option><option>WorkOrder</option><option>SparePart</option></select>
+                    </div>
+                    <div class="field"><label>值域 Range / 单位</label><input class="inp" id="propUnit" value="kW" oninput="markPropDirty();checkPropRange()"></div>
+                  </div>
+                  <div class="grid2">
+                    <div class="field"><label>最小基数</label><input class="inp mono" id="propMin" value="1" oninput="markPropDirty()"></div>
+                    <div class="field"><label>最大基数</label><input class="inp mono" id="propMax" value="1" oninput="markPropDirty()"></div>
+                  </div>
+                  <div class="switch"><span>设为必填（发布时校验非空）</span><button class="sw" id="propRequired" role="switch" aria-checked="true" aria-label="必填" onclick="toggleRequired()"></button></div>
+                  <div class="note warn mt8" id="propWarn"><span class="ni">!</span><span>必填属性 <code>ratedPower</code> 在 <b>Component</b> 子类中不适用，继承后会产生 12 条空值告警。建议限定定义域或提供默认值。</span></div>
+                  <div class="row mt8" style="justify-content:flex-end;gap:6px">
+                    <button class="btn sm ghost" onclick="revertProp()">还原</button>
+                    <button class="btn sm primary" onclick="saveProp()">保存</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============ 质量门禁 ============ -->
+            <div class="page" data-page="validate" hidden>
+              <div class="card">
+                <div class="card-b">
+                  <div class="row">
+                    <div>
+                      <div class="tiny muted">当前门禁状态</div>
+                      <div style="font-size:15px;font-weight:700;margin-top:1px" id="gateTitle">未通过 · 4 项失败</div>
+                    </div>
+                    <div style="margin-left:auto;text-align:right">
+                      <div class="tiny muted">通过率</div>
+                      <div style="font-size:15px;font-weight:700;color:#b45309" id="gateRate">78%</div>
+                    </div>
+                  </div>
+                  <div class="bar mt8"><i id="gateBar" style="width:78%"></i></div>
+                  <div class="grid3 mt12">
+                    <div class="kpi" style="padding:6px 8px"><div class="k">语义一致性</div><div class="v" style="font-size:13px" id="gSem">2 失败</div></div>
+                    <div class="kpi" style="padding:6px 8px"><div class="k">约束完整性</div><div class="v" style="font-size:13px" id="gCons">1 失败</div></div>
+                    <div class="kpi" style="padding:6px 8px"><div class="k">命名规范</div><div class="v" style="font-size:13px" id="gName">1 失败</div></div>
+                  </div>
+                  <div class="row mt12">
+                    <span class="tiny muted" id="gateTime">上次运行：今天 09:41 · 18 项规则</span>
+                    <button class="btn sm" style="margin-left:auto" id="btnRunGate" onclick="runGate()">重新运行</button>
+                    <button class="btn sm danger" id="btnAutoFix" onclick="autoFix()">自动修复安全项</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card mt12">
+                <div class="card-h"><h5>问题清单</h5><span class="sub" id="issueCount">4 条</span>
+                  <span class="right"><label class="row tiny" style="gap:4px"><input type="checkbox" id="onlyFail" onchange="renderIssues()">仅看失败</label></span></div>
+                <div class="card-b tight scroll-x">
+                  <table class="tbl">
+                    <thead><tr><th>级别</th><th>规则</th><th>对象</th><th>说明</th><th></th></tr></thead>
+                    <tbody id="issueBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="note bad mt8" id="gateBlockNote"><span class="ni">×</span><span>门禁未通过：<b>“提交评审”</b>按钮将被禁用。请修复全部 <b>失败</b> 级问题；提示级问题可带病发布但会记入发布说明。</span></div>
+              <div class="note ok mt8" id="gatePassNote" hidden><span class="ni">✓</span><span>全部门禁通过，已可提交评审。点击左下角 <b>评审与发布</b> 进入版本评审。</span></div>
+            </div>
+
+            <!-- ============ 评审与发布 ============ -->
+            <div class="page" data-page="review" hidden>
+              <div class="row" style="gap:6px">
+                <span class="chip violet">v1.3.0-draft</span>
+                <span class="tiny muted">基于 v1.2.0 · 变更 26 项</span>
+                <button class="btn sm" style="margin-left:auto" onclick="go('validate')">查看门禁</button>
+              </div>
+
+              <div class="card mt8">
+                <div class="card-h"><h5>版本差异</h5><span class="right">
+                  <div class="seg" style="background:#eef2f8;border-color:#e2e7f0">
+                    <button aria-pressed="true" onclick="setDiff('all',this)" style="color:#475569">全部</button>
+                    <button aria-pressed="false" onclick="setDiff('add',this)" style="color:#475569">新增</button>
+                    <button aria-pressed="false" onclick="setDiff('mod',this)" style="color:#475569">修改</button>
+                  </div></span></div>
+                <div class="card-b tight">
+                  <div id="diffList"></div>
+                </div>
+              </div>
+
+              <div class="card mt12">
+                <div class="card-h"><h5>评审</h5><span class="chip amber" id="reviewState">待批准</span></div>
+                <div class="card-b">
+                  <div class="row tiny"><span class="chip line">语义组</span><span>张蕾 已批准</span><span class="chip line" style="margin-left:auto">09:52</span></div>
+                  <div class="row tiny mt8"><span class="chip line">数据组</span><span id="dataReview">李明 待处理</span><span class="chip amber" style="margin-left:auto" id="dataReviewState">待处理</span></div>
+                  <div class="note warn mt8" id="reviewNote"><span class="ni">!</span><span>数据组指出：<b>机舱</b> 的定义与现有图谱实例不一致，需先完成术语消解再发布。</span></div>
+                  <div class="row mt8">
+                    <button class="btn sm" onclick="approveReview()" id="btnApprove">批准数据组意见</button>
+                    <button class="btn sm primary" style="margin-left:auto" id="btnPublish" onclick="publish()" disabled>发布 v1.3.0</button>
+                  </div>
+                  <div class="tiny muted mt8" id="publishHint">发布条件：门禁通过 + 全部评审组批准。</div>
+                </div>
+              </div>
+
+              <div class="card mt12">
+                <div class="card-h"><h5>发布记录</h5></div>
+                <div class="card-b tight">
+                  <table class="tbl"><tbody>
+                    <tr><td class="mono">v1.2.0</td><td>2026-10-28</td><td>新增 14 类 / 修订 6 属性</td><td><span class="chip green">已发布</span></td></tr>
+                    <tr><td class="mono">v1.1.2</td><td>2026-09-16</td><td>修复 3 条约束冲突</td><td><span class="chip green">已发布</span></td></tr>
+                  </tbody></table>
+                </div>
+              </div>
+            </div><!-- ============ 数据构建 ============ -->
+            <div class="page" data-page="mapping" hidden>
+              <div class="row" style="gap:6px">
+                <span class="chip teal">批量映射</span>
+                <span class="tiny muted">映射结果需通过门禁后写入图谱</span>
+                <button class="btn sm" style="margin-left:auto" onclick="previewSample()">抽样预览</button>
+              </div>
+              <div class="mt8" style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:start">
+                <div class="card"><div class="card-h"><h5 style="font-size:11.5px">数据源</h5></div>
+                  <div class="card-b tight" id="sourceList"></div>
+                </div>
+                <div class="card">
+                  <div class="card-h"><h5 id="mapTitle">ERP · 设备主数据</h5><span class="chip line" id="mapRows">12 字段</span></div>
+                  <div class="card-b tight scroll-x">
+                    <table class="tbl">
+                      <thead><tr><th>源字段</th><th>示例值</th><th>目标属性</th><th>转换规则</th><th>状态</th></tr></thead>
+                      <tbody id="mapBody"></tbody>
+                    </table>
+                  </div>
+                  <div class="card-b" style="border-top:1px solid var(--line-2)">
+                    <div class="row tiny"><span class="chip amber" id="mapWarnChip">1 字段未映射</span>
+                      <button class="btn sm primary" style="margin-left:auto" onclick="materialize()">生成三元组</button></div>
+                    <div class="note info mt8" id="mapPreview" hidden><span class="ni">▸</span><span id="mapPreviewText"></span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card mt12">
+                <div class="card-h"><h5>写入任务</h5><span class="right tiny muted">最近 3 条</span></div>
+                <div class="card-b tight">
+                  <table class="tbl"><tbody>
+                    <tr><td class="mono">JOB-2291</td><td>EAM 工单</td><td>42,180 条</td><td><span class="chip green">已入图</span></td></tr>
+                    <tr><td class="mono">JOB-2290</td><td>供应商 MDM</td><td>9,604 条</td><td><span class="chip green">已入图</span></td></tr>
+                    <tr><td class="mono">JOB-2288</td><td>SCADA 时序</td><td>1.2 亿点</td><td><span class="chip amber">采样中</span></td></tr>
+                  </tbody></table>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============ 实体融合 ============ -->
+            <div class="page" data-page="fusion" hidden>
+              <div class="row" style="gap:6px">
+                <span class="chip blue" id="fusionCount">3 组待确认</span>
+                <span class="tiny muted">相似度阈值 0.86</span>
+                <button class="btn sm" style="margin-left:auto" onclick="toast('info','已按相似度重新排序候选对')">重新排序</button>
+              </div>
+              <div class="mt8" style="display:grid;grid-template-columns:172px minmax(0,1fr);gap:10px;align-items:start">
+                <div class="card"><div class="card-b tight" id="pairList" style="max-height:300px;overflow-y:auto"></div></div>
+                <div class="card">
+                  <div class="card-h"><h5>合并预览</h5><span class="chip violet" id="pairScore">相似度 0.94</span></div>
+                  <div class="card-b" id="pairDetail"></div>
+                </div>
+              </div>
+              <div class="note info mt8"><span class="ni">▸</span><span>合并采用<b>主实体保留 + 属性补齐</b>策略：以主实体 IRI 为准，空属性由次实体回填，冲突值进入人工复核队列，全部合并可基于版本回溯撤销。</span></div>
+            </div>
+
+            <!-- ============ 图谱探索 ============ -->
+            <div class="page" data-page="graph" hidden>
+              <div class="row wrap" style="gap:5px">
+                <input class="inp" id="graphSearch" placeholder="搜索实体 / 关系" style="max-width:160px;height:27px" onkeydown="if(event.key==='Enter')searchGraph()">
+                <select class="sel" id="graphDepth" style="width:auto;height:27px" onchange="buildGraph()">
+                  <option value="1">1 跳</option><option value="2" selected>2 跳</option><option value="3">3 跳</option>
+                </select>
+                <button class="btn sm" onclick="searchGraph()">查询</button>
+                <button class="btn sm" style="margin-left:auto" onclick="toggleGraphMode()" id="btnGraphMode">影响分析</button>
+              </div>
+              <div class="graph-wrap mt8">
+                <div class="graph-tools">
+                  <button onclick="zoomGraph(1.15)" title="放大" aria-label="放大">+</button>
+                  <button onclick="zoomGraph(0.87)" title="缩小" aria-label="缩小">−</button>
+                  <button onclick="resetGraph()" title="复位" aria-label="复位">⟲</button>
+                  <button id="btnLabels" aria-pressed="true" onclick="toggleLabels(this)" title="显示标签" aria-label="显示标签">Aa</button>
+                </div>
+                <svg class="graph-svg" id="graphSvg" viewBox="0 0 700 360" role="img" aria-label="知识图谱邻域视图"></svg>
+                <div class="graph-legend">
+                  <span><i style="background:#1f4fe0"></i>设备</span>
+                  <span><i style="background:#0d9488"></i>部件</span>
+                  <span><i style="background:#7c3aed"></i>工单</span>
+                  <span><i style="background:#d97706"></i>组织/人员</span>
+                  <span><i style="background:#64748b"></i>其他</span>
+                </div>
+              </div>
+              <div class="grid2 mt12" style="grid-template-columns:minmax(0,1fr) 150px">
+                <div class="card">
+                  <div class="card-h"><h5 id="entTitle">WT-2019-0417 · 风电机组</h5><span class="chip blue" id="entType">WindTurbine</span></div>
+                  <div class="card-b" id="entDetail" style="min-height:96px"></div>
+                </div>
+                <div class="card">
+                  <div class="card-h"><h5 style="font-size:11.5px">邻域</h5></div>
+                  <div class="card-b tight" id="entNeighbors" style="max-height:150px;overflow-y:auto"></div>
+                </div>
+              </div>
+              <div class="card mt12" id="impactCard" hidden>
+                <div class="card-h"><h5>变更影响分析</h5><span class="chip amber" id="impactBadge">3 项下游</span></div>
+                <div class="card-b tight scroll-x">
+                  <table class="tbl"><thead><tr><th>受影响的资产</th><th>类型</th><th>原因</th></tr></thead>
+                    <tbody>
+                      <tr><td>停机时长看板</td><td><span class="chip line">指标</span></td><td>依赖 <code>hasWorkOrder → downTime</code></td></tr>
+                      <tr><td id="impactRow">WT-2021-0882</td><td><span class="chip line">实例</span></td><td>与本实体共用 <code>机舱</code> 概念</td></tr>
+                      <tr><td>备件推荐模型</td><td><span class="chip line">模型</span></td><td>特征引用 <code>ratedPower</code></td></tr>
+                    </tbody></table>
+                </div>
+              </div>
+              <div class="card mt12">
+                <div class="card-h"><h5>图谱查询（SPARQL 片段）</h5><button class="btn sm primary" style="margin-left:auto" onclick="runQuery()">运行</button></div>
+                <div class="card-b">
+                  <pre class="mono" style="margin:0;font-size:10.5px;background:#0b1220;color:#c7d4ea;padding:9px 10px;border-radius:7px;overflow-x:auto;line-height:1.6">SELECT ?wt ?power WHERE {
+  ?wt a wt:WindTurbine ;
+      wt:ratedPower ?power .
+  FILTER (?power &gt; 6000)
+} LIMIT 5</pre>
+                  <div id="queryResult" class="mt8"></div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /pbody -->
+        </div><!-- /pmain -->
+      </div><!-- /browser-body -->
+    </div><!-- /browser -->
+  </section><!-- ================= 右侧 PRD ================= -->
+  <section class="doc-col">
+    <div class="doc">
+      <div class="doc-top">
+        <div class="doc-meta">
+          <div>
+            <h2>业务本体管理与工业级知识图谱</h2>
+            <div class="sub">OntoForge 本体工坊 · 交互式 PRD · v1.3 · 2026-11-21</div>
+          </div>
+          <div class="right">
+            <span class="chip violet">原型优先</span>
+            <span class="chip line">桌面 Web</span>
+            <span class="chip amber">评审中</span>
+          </div>
+        </div>
+        <div class="doctabs" role="tablist" aria-label="PRD 章节">
+          <button role="tab" aria-selected="true" data-tab="overview" onclick="setTab('overview')">概览</button>
+          <button role="tab" aria-selected="false" data-tab="design" onclick="setTab('design')">设计</button>
+          <button role="tab" aria-selected="false" data-tab="detail" onclick="setTab('detail')">需求详情</button>
+          <button role="tab" aria-selected="false" data-tab="rules" onclick="setTab('rules')">规则</button>
+        </div>
+      </div>
+      <div class="doc-body" id="docBody">
+
+        <!-- ========== 概览 ========== -->
+        <div class="doc-pane" data-pane="overview">
+          <h3>问题</h3>
+          <p class="lead">工业企业已经在做知识图谱，但多数项目止步于“把表导进图数据库”。真正拖住交付的不是图引擎，而是<b>语义没有共识</b>：同一个“机舱”在设计院、运维和备件系统里指向不同粒度；字段名靠个人习惯；约束只存在于文档里；一次本体改动会悄悄打断三张看板和两个模型。</p>
+          <p>结果是图谱规模越大，返工越贵：实体重复率上升、查询结果不可解释、发布没有版本证据，业务方无法判断“这个结论能不能用”。</p>
+
+          <h3>目标用户与核心任务</h3>
+          <table class="doc-tbl">
+            <thead><tr><th>角色</th><th>核心任务</th><th>在本产品中的可见范围</th></tr></thead>
+            <tbody>
+              <tr><td><b>本体工程师</b>（主用户）</td><td>把业务术语收敛为可校验的类、属性与约束，并推动其通过评审发布</td><td>本体设计全流程、数据构建、融合、图谱</td></tr>
+              <tr><td>领域专家</td><td>确认术语定义与业务口径，裁决冲突</td><td>术语表、类定义、评审意见</td></tr>
+              <tr><td>数据工程师</td><td>把源系统字段映射到本体并批量入图</td><td>数据构建、融合队列、任务日志</td></tr>
+              <tr><td>图谱消费方（分析师/算法）</td><td>确认某个实体的语义，评估本体改动的影响</td><td>图谱探索、影响分析（只读）</td></tr>
+            </tbody>
+          </table>
+
+          <h3>完成条件</h3>
+          <p>一次完整的本体迭代以<b>版本发布</b>为完成标志：版本状态为「已发布」，质量门禁全部通过，全部评审组已批准，且发布记录中可查到该版本的变更清单与判定依据。发布后，新版本自动成为图谱构建与查询的默认语义层。</p>
+
+          <h3>P0 范围</h3>
+          <table class="doc-tbl">
+            <thead><tr><th>能力</th><th>为什么属于 P0</th></tr></thead>
+            <tbody>
+              <tr><td>术语表与冲突消解</td><td>没有唯一词条，后续类与映射都建立在流沙上</td></tr>
+              <tr><td>类层级与属性约束</td><td>本体的实体化产物；决定图能否被校验</td></tr>
+              <tr><td>质量门禁</td><td>把“专家觉得对”变成可复现的通过/失败证据</td></tr>
+              <tr><td>评审与版本发布</td><td>变更需要授权与留痕，否则不敢让下游依赖</td></tr>
+              <tr><td>源字段映射与入图</td><td>本体只有落到数据上才产生价值</td></tr>
+              <tr><td>实体融合（人工确认）</td><td>工业数据主键缺失，重复实体是图谱可信度的最大杀手</td></tr>
+              <tr><td>图谱探索与影响分析</td><td>让消费方自行判断语义，减少口头解释成本</td></tr>
+            </tbody>
+          </table>
+          <p class="tiny muted">P1（不在本次原型演示范围）：自动本体推荐、SPARQL 可视化编排、图谱质量趋势看板、跨本体对齐。<br>P2：多租户、权限细粒度到属性、自然语言问答。</p>
+
+          <h3>方法与假设</h3>
+          <ul class="rules-list">
+            <li>方法论采用 <b>METHONTOLOGY</b> 的规格化—概念化—形式化—实现—维护主线，与<b>斯坦福七步法</b>的“枚举术语→定义类→定义属性→约束→实例”合并为 7 个可执行步骤，并映射到左侧界面（见「设计」）。</li>
+            <li>示例领域为风电装备制造，仅用于演示样例值，不代表真实客户数据。<span class="pill a">[假设, TBD]</span></li>
+            <li>本原型不涉及账号体系、计费、多语言；角色权限按“能看见什么、能改什么”在「规则」中定义。<span class="pill a">[假设, TBD]</span></li>
+            <li>性能指标、评审 SLA、门禁规则条数为演示口径，需在技术评审阶段替换为真实约束。<span class="pill a">[假设, TBD]</span></li>
+          </ul>
+        </div>
+
+        <!-- ========== 设计 ========== -->
+        <div class="doc-pane" data-pane="design" hidden>
+          <h3>核心旅程</h3>
+          <p>主用户从“业务访谈记录”进入，到“版本发布”结束。每一步的产出都是下一步的输入，任何一步都可以退回上一步而不丢数据。</p>
+          <div class="flowline">
+            <div class="fl"><span class="fn">1</span><div><b>确定范围</b>：选择业务域与复用本体（如 ISO 15926、行业参考本体），确定本轮要覆盖的对象。</div></div>
+            <div class="fl"><span class="fn">2</span><div><b>枚举术语</b>：从访谈、字段清单、工单文本抽取候选术语，建立唯一词条与同义词。</div></div>
+            <div class="fl"><span class="fn">3</span><div><b>消解冲突</b>：同名不同义拆类，同义不同名归一；未裁决的冲突阻塞发布。</div></div>
+            <div class="fl"><span class="fn">4</span><div><b>建类层级</b>：定义父类、不相交类、核心类；控制深度与孤立类。</div></div>
+            <div class="fl"><span class="fn">5</span><div><b>定属性约束</b>：定义域/值域/基数/必填/单位，并声明逆属性与传递性。</div></div>
+            <div class="fl"><span class="fn">6</span><div><b>形式化校验</b>：运行门禁规则，修复失败项；提示项进入发布说明。</div></div>
+            <div class="fl"><span class="fn">7</span><div><b>评审发布</b>：版本差异评审 → 各组批准 → 发布为不可变版本。</div></div>
+            <div class="fl"><span class="fn">8</span><div><b>数据兑现</b>：字段映射 → 三元组生成 → 入图 → 融合消歧 → 图谱探索与影响分析。</div></div>
+          </div>
+
+          <h3>方法论到界面的映射</h3>
+          <table class="doc-tbl">
+            <thead><tr><th>方法论步骤</th><th>界面载体</th><th>可见完成证据</th></tr></thead>
+            <tbody>
+              <tr><td>确定领域与范围 / 复用既有本体</td><td>工作台 · 方法论进度</td><td>步骤 1–2 标记完成</td></tr>
+              <tr><td>枚举重要术语</td><td>术语与词表</td><td>词条状态全部非「冲突」</td></tr>
+              <tr><td>定义类与层级</td><td>类与层级</td><td>层级质量面板全绿</td></tr>
+              <tr><td>定义属性与约束</td><td>属性与关系</td><td>必填属性均有值域与基数</td></tr>
+              <tr><td>形式化校验</td><td>质量门禁</td><td>门禁通过率 100%</td></tr>
+              <tr><td>评审与发布</td><td>评审与发布</td><td>版本状态「已发布」</td></tr>
+              <tr><td>实例化 / 维护</td><td>数据构建、实体融合、图谱探索</td><td>入图任务完成、待确认对为 0</td></tr>
+            </tbody>
+          </table>
+
+          <h3>关键产品决策</h3>
+          <table class="doc-tbl">
+            <thead><tr><th>决策</th><th>理由</th><th>代价</th></tr></thead>
+            <tbody>
+              <tr><td><b>术语先于类</b>，冲突不解决不能建类</td><td>工业项目最大的返工来自“先建图再对齐语义”</td><td>前期看起来慢，需要领域专家参与</td></tr>
+              <tr><td><b>门禁即发布前置条件</b>，而非建议</td><td>让下游敢于依赖本体版本</td><td>必须提供可解释的规则与安全自动修复</td></tr>
+              <tr><td><b>提示级问题可带病发布</b>，但写入发布说明</td><td>避免无休止阻塞；同时保留知情权</td><td>需要在发布记录中显式列出</td></tr>
+              <tr><td><b>融合必须人工确认</b>，不做全自动合并</td><td>工业实体错误代价高，且难以事后发现</td><td>需要批量操作与优先级排序来降低工作量</td></tr>
+              <tr><td><b>版本不可变</b>，修改通过新草稿</td><td>保证历史查询可复现</td><td>存储与迁移成本</td></tr>
+            </tbody>
+          </table>
+
+          <h3>对象与状态</h3>
+          <table class="doc-tbl">
+            <thead><tr><th>对象</th><th>创建者</th><th>生命周期</th><th>关联</th></tr></thead>
+            <tbody>
+              <tr><td>术语 Term</td><td>本体工程师 / 领域专家</td><td>待定义 → 已确认 / 冲突 → 已废弃</td><td>被类引用；有同义词、来源</td></tr>
+              <tr><td>类 Class</td><td>本体工程师</td><td>草稿 → 校验通过 → 已发布</td><td>父子类、属性、实例</td></tr>
+              <tr><td>属性 Property</td><td>本体工程师</td><td>草稿 → 校验通过 → 已发布</td><td>定义域类、值域类/数据类型</td></tr>
+              <tr><td>本体版本 OntologyVersion</td><td>系统</td><td>草稿 → 评审中 → 已发布 / 已废弃</td><td>变更集、评审记录、门禁报告</td></tr>
+              <tr><td>融合候选 EntityPair</td><td>系统生成</td><td>待确认 → 已合并 / 已保留</td><td>主实体、次实体、相似度证据</td></tr>
+            </tbody>
+          </table>
+        </div><!-- ========== 需求详情 ========== -->
+        <div class="doc-pane" data-pane="detail" hidden>
+          <p class="tiny muted" style="margin-bottom:10px">点击原型中的任一区块可跳转到对应需求；每条需求都标注了关联页面、规则与边界。</p>
+
+          <section class="feature-section" id="feature-workspace-overview" data-proto="dashboard">
+            <h3>F1 工作台与本体资产总览 <span class="chip red">P0</span></h3>
+            <div class="fs-meta"><span>关联原型：工作台</span><span>·</span><span>角色：全部</span></div>
+            <p><b>目的</b>：让主用户在一次浏览中判断“这一轮本体迭代卡在哪”。工作台不是数据看板，而是<b>阻塞项入口</b>：所有需要人处理的冲突、失败规则、待确认融合都必须能一键抵达。</p>
+            <h4>响应与规则</h4>
+            <ul class="rules-list">
+              <li>方法论进度按 7 步计算完成度：步骤完成需要客观证据（词条无冲突、层级质量全绿、门禁通过等），而非人工勾选。</li>
+              <li>待处理列表按阻塞程度排序：阻塞发布 &gt; 影响数据入图 &gt; 建议优化；点击整行进入对应页面并定位到该对象。</li>
+              <li>关键指标口径固定：业务概念=已发布类+草稿类；图谱实体=去重后实体数；门禁通过率=通过规则数/总规则数。</li>
+              <li>健康度三条进度条只用于趋势观察，不参与发布判定，避免与门禁产生双重标准。</li>
+            </ul>
+            <h4>边界</h4>
+            <p>无权限用户（消费方）看到的是只读工作台，待处理列表替换为“你关注的资产变更”；当本轮没有任何草稿版本时，方法论进度回落到最近已发布版本的快照，并标注“只读”。</p>
+            <button class="linkbtn" onclick="jumpProto('dashboard')">在原型中查看 →</button>
+          </section>
+
+          <section class="feature-section" id="feature-glossary-conflict" data-proto="glossary">
+            <h3>F2 术语登记与冲突消解 <span class="chip red">P0</span></h3>
+            <div class="fs-meta"><span>关联原型：术语与词表</span><span>·</span><span>角色：本体工程师、领域专家</span></div>
+            <p><b>目的</b>：在建类之前把“业务怎么叫”收敛为唯一词条，避免同一对象在图里分裂成多个节点。</p>
+            <h4>触发与流程</h4>
+            <div class="flowline">
+              <div class="fl"><span class="fn">1</span><div>本体工程师新建术语，填写中文名、英文名、业务定义、来源（访谈/字段/文档）与同义词。</div></div>
+              <div class="fl"><span class="fn">2</span><div>系统在同义词、英文名归一化后做重复检测，产出两类冲突：同名不同义、同义不同名。</div></div>
+              <div class="fl"><span class="fn">3</span><div>领域专家在冲突卡片中选择主定义，并决定“合并为同义词”或“拆分为两个类”。</div></div>
+              <div class="fl"><span class="fn">4</span><div>消解后词条状态变为「已确认」，冲突计数与导航徽标同步下降；拆分会生成待建类任务。</div></div>
+            </div>
+            <h4>规则</h4>
+            <table class="doc-tbl">
+              <thead><tr><th>字段/动作</th><th>规则</th></tr></thead>
+              <tbody>
+                <tr><td>中文名</td><td>必填，同一父域下不允许两个「已确认」词条重名</td></tr>
+                <tr><td>英文名</td><td>必填，作为 IRI 片段候选；仅允许字母数字，采用 UpperCamelCase</td></tr>
+                <tr><td>同义词</td><td>多个用分号分隔；被引用为同义词后不可再作为独立词条存在</td></tr>
+                <tr><td>合并为同义词</td><td>保留主定义，次定义内容写入词条历史；已引用次定义的类自动改指主词条</td></tr>
+                <tr><td>拆分为两个类</td><td>生成两个待建类任务，并要求在属性页补一条 <code>partOf</code> 或区分属性，否则门禁不通过</td></tr>
+                <tr><td>删除术语</td><td>仅允许删除从未被类或映射引用的词条；否则只能废弃</td></tr>
+              </tbody>
+            </table>
+            <h4>状态与边界</h4>
+            <p>词条状态：待定义 → 已确认 / 冲突 → 已废弃。术语列表为空时展示“从字段清单导入”的引导，而不是空白表格；搜索无结果时保留筛选条并提示清空条件。未裁决的冲突会出现在工作台待处理首位，并阻塞版本发布。</p>
+            <button class="linkbtn" onclick="jumpProto('glossary')">在原型中查看 →</button>
+          </section>
+
+          <section class="feature-section" id="feature-class-taxonomy" data-proto="classes">
+            <h3>F3 类层级与分类质量 <span class="chip red">P0</span></h3>
+            <div class="fs-meta"><span>关联原型：类与层级</span><span>·</span><span>角色：本体工程师</span></div>
+            <p><b>目的</b>：把已确认术语组织为可推理的层级，并持续暴露“过深、孤立、单实例”等结构性坏味道。</p>
+            <h4>交互与响应</h4>
+            <ul class="rules-list">
+              <li>左侧树支持展开/收起与选中；选中类后右侧详情读取该类的标签、IRI、定义、父类、不相交类与已挂载属性。</li>
+              <li>修改父类后立即提示“继承属性将重新计算”，保存后才写入草稿并触发一次增量校验。</li>
+              <li>新建子类继承父类属性，但需显式确认哪些属性适用；不适用的属性在属性页标为“不适用”。</li>
+              <li>删除类前检查实例数与被引用关系：有实例则只能停用，不能物理删除。</li>
+            </ul>
+            <h4>层级质量检测</h4>
+            <table class="doc-tbl">
+              <thead><tr><th>检查项</th><th>判定</th><th>级别</th></tr></thead>
+              <tbody>
+                <tr><td>循环继承</td><td>沿父类链回到自身</td><td><span class="pill r">失败</span></td></tr>
+                <tr><td>层级深度</td><td>深度 &gt; 5 提示重构</td><td><span class="pill a">提示</span></td></tr>
+                <tr><td>孤立叶子类</td><td>既无子类也无属性，且无实例</td><td><span class="pill a">提示</span></td></tr>
+                <tr><td>单实例类</td><td>仅有 1 个实例且无子类，建议合并</td><td><span class="pill a">提示</span></td></tr>
+                <tr><td>不相交冲突</td><td>同一实例被推断为两个 disjoint 类</td><td><span class="pill r">失败</span></td></tr>
+              </tbody>
+            </table>
+            <p><b>边界</b>：IRI 只读且发布后不可改，避免已有三元组断链；如需变更走“重命名 + 别名”流程。保存失败（如 IRI 重复）时保留表单输入并定位到冲突字段。</p>
+            <button class="linkbtn" onclick="jumpProto('classes')">在原型中查看 →</button>
+          </section>
+
+          <section class="feature-section" id="feature-property-constraint" data-proto="props">
+            <h3>F4 属性、关系与约束 <span class="chip red">P0</span></h3>
+            <div class="fs-meta"><span>关联原型：属性与关系</span><span>·</span><span>角色：本体工程师</span></div>
+            <p><b>目的</b>：让每条边和每个字段都有明确的定义域、值域与基数，使图谱可被机器校验，而不是靠人解释。</p>
+            <h4>属性编辑规则</h4>
+            <table class="doc-tbl">
+              <thead><tr><th>项目</th><th>规则</th></tr></thead>
+              <tbody>
+                <tr><td>命名</td><td>camelCase；对象属性用动词短语（<code>hasWorkOrder</code>），数据属性用名词（<code>ratedPower</code>）</td></tr>
+                <tr><td>定义域</td><td>必填；若选择多个类，要求这些类存在公共父类，否则提示“推断不可判定”</td></tr>
+                <tr><td>值域</td><td>数据属性必填数据类型与单位；对象属性必填目标类</td></tr>
+                <tr><td>基数</td><td>最小/最大为整数，最小 ≤ 最大；<code>0..*</code> 时不得标记必填</td></tr>
+                <tr><td>必填</td><td>等价于最小基数 ≥ 1；保存时若与基数矛盾则阻止提交</td></tr>
+                <tr><td>逆属性</td><td>声明后自动生成反向边，避免同一关系存两份</td></tr>
+              </tbody>
+            </table>
+            <h4>状态反馈</h4>
+            <ul class="rules-list">
+              <li>切换「必填」后，若值域为空或基数下限为 0，编辑器内联显示冲突说明，并把该属性计入门禁“约束完整性”失败项。</li>
+              <li>保存成功后表格行状态更新为「待校验」，门禁运行后变为「通过」或「失败」。</li>
+              <li>“还原”恢复到最近一次保存值；未保存离开页面时提示，防止丢失输入。</li>
+            </ul>
+            <p><b>边界</b>：内置属性（如 <code>partOf</code>）不可删除，只能扩展约束。属性一旦有实例数据，修改值域需先通过“数据兼容性预检”，列出将被判为不合法的实例数。</p>
+            <button class="linkbtn" onclick="jumpProto('props')">在原型中查看 →</button>
+          </section>
+        </div><section class="feature-section" id="feature-quality-gate" data-proto="validate">
+            <h3>F5 质量门禁与问题修复 <span class="chip red">P0</span></h3>
+            <div class="fs-meta"><span>关联原型：质量门禁</span><span>·</span><span>角色：本体工程师</span></div>
+            <p><b>目的</b>：把“专家认为没问题”转化为可复现的规则证据。门禁结果既是发布前置条件，也是评审时的共同事实基础。</p>
+            <h4>交互</h4>
+            <ul class="rules-list">
+              <li>点击「重新运行」按规则集逐条执行，过程显示进度，完成后刷新通过率、三类分组计数与问题清单。</li>
+              <li>问题清单按失败优先排序；勾选「仅看失败」过滤提示项；每条问题可展开到具体对象。</li>
+              <li>「自动修复安全项」只处理可逆且不改变语义的问题（如命名大小写、缺失单位），执行前展示将修复的条目数，执行后逐条记录到变更日志。</li>
+              <li>门禁通过后，「提交评审」按钮从禁用变为可用；未通过时按钮保持禁用并说明缺哪一项。</li>
+            </ul>
+            <h4>规则集（示例口径）</h4>
+            <table class="doc-tbl">
+              <thead><tr><th>分组</th><th>规则</th><th>级别</th></tr></thead>
+              <tbody>
+                <tr><td>语义一致性</td><td>R-014 继承环检测；R-021 不相交类实例冲突</td><td><span class="pill r">失败</span></td></tr>
+                <tr><td>约束完整性</td><td>R-032 必填属性缺少值域；R-035 基数区间非法</td><td><span class="pill r">失败</span></td></tr>
+                <tr><td>命名规范</td><td>R-041 属性非 camelCase；R-043 IRI 重复</td><td><span class="pill a">提示</span> / <span class="pill r">失败</span></td></tr>
+                <tr><td>数据兼容</td><td>R-051 已入图实例违反新基数</td><td><span class="pill r">失败</span></td></tr>
+              </tbody>
+            </table>
+            <p><b>边界</b>：运行中断（超时/服务不可用）保留上一次结果并标注“结果可能过期”，不得展示为通过；同一版本并发运行以最后一次为准。提示级问题允许发布，但必须在发布说明中逐条列出，且不可被勾选忽略后消失。</p>
+            <button class="linkbtn" onclick="jumpProto('validate')">在原型中查看 →</button>
+          </section>
+
+          <section class="feature-section" id="feature-review-publish" data-proto="review">
+            <h3>F6 版本评审与发布 <span class="chip red">P0</span></h3>
+            <div class="fs-meta"><span>关联原型：评审与发布</span><span>·</span><span>角色：本体工程师（发起）、领域专家/数据组（批准）</span></div>
+            <p><b>目的</b>：让本体变更像代码一样被评审、被追溯，发布后不可变，历史查询可复现。</p>
+            <h4>流程与规则</h4>
+            <div class="flowline">
+              <div class="fl"><span class="fn">1</span><div>门禁通过后生成版本差异（新增/修改/删除），逐条附变更原因与影响对象。</div></div>
+              <div class="fl"><span class="fn">2</span><div>按语义组、数据组分别评审；任一组给出“需修改”即退回草稿，问题需在差异条目上定位。</div></div>
+              <div class="fl"><span class="fn">3</span><div>全部组批准后解锁「发布」；发布需二次确认，确认框列出提示级问题与受影响的下游资产数。</div></div>
+              <div class="fl"><span class="fn">4</span><div>发布成功：版本号递增，状态置为「已发布」，草稿清空，工作台方法论进度重置为下一轮。</div></div>
+            </div>
+            <table class="doc-tbl">
+              <thead><tr><th>场景</th><th>行为</th></tr></thead>
+              <tbody>
+                <tr><td>发布时门禁过期</td><td>阻止发布，要求重新运行门禁；不允许多版本并行发布</td></tr>
+                <tr><td>评审驳回</td><td>版本回到草稿，保留全部差评与评论，修复后重新提交时差异只显示增量</td></tr>
+                <tr><td>发布后发现问题</td><td>不修改已发布版本，新建补丁草稿；可将版本标记「已废弃」并从默认语义层移除</td></tr>
+                <tr><td>回滚</td><td>选择历史版本「设为默认」，下游查询立即切回，操作记入审计日志</td></tr>
+              </tbody>
+            </table>
+            <p><b>完成证据</b>：版本状态、门禁报告、评审记录三者绑定在同一版本页，任何人打开都能复现当时的判断依据。</p>
+            <button class="linkbtn" onclick="jumpProto('review')">在原型中查看 →</button>
+          </section>
+
+          <section class="feature-section" id="feature-source-mapping" data-proto="mapping">
+            <h3>F7 数据源映射与入图 <span class="chip red">P0</span></h3>
+            <div class="fs-meta"><span>关联原型：数据构建</span><span>·</span><span>角色：数据工程师</span></div>
+            <p><b>目的</b>：把源系统字段稳定地映射到本体属性，并在写入前暴露“未映射、类型不兼容、单位不一致”三类风险。</p>
+            <h4>规则</h4>
+            <ul class="rules-list">
+              <li>每个源字段必须映射到一个已发布属性，或显式标记「忽略」并填写原因，未处理字段计入警告，不得直接生成三元组。</li>
+              <li>类型不兼容（如字符串写入 Date）在保存映射时阻止，并给出可选的转换函数。</li>
+              <li>单位不一致必须配置换算（如 kW ↔ MW），换算系数随映射一起版本化。</li>
+              <li>生成三元组前先抽样预览 5 行，展示按本体规则校验后的结果；抽样失败不写入任何数据。</li>
+              <li>入图任务异步执行，展示已处理/失败条数；失败记录可下载并重试，重试不重复写入。</li>
+            </ul>
+            <p><b>边界</b>：源系统连接失败时保留已有映射配置，任务标记失败并保留断点；目标属性在映射创建后被废弃时，映射自动失效并进入待处理列表。</p>
+            <button class="linkbtn" onclick="jumpProto('mapping')">在原型中查看 →</button>
+          </section>
+
+          <section class="feature-section" id="feature-entity-fusion" data-proto="fusion">
+            <h3>F8 实体融合与消歧 <span class="chip red">P0</span></h3>
+            <div class="fs-meta"><span>关联原型：实体融合</span><span>·</span><span>角色：数据工程师、领域专家</span></div>
+            <p><b>目的</b>：工业数据常缺少全局主键，同一台机组在不同系统里有不同编码。融合必须在保留证据的前提下人工确认。</p>
+            <h4>交互</h4>
+            <ul class="rules-list">
+              <li>候选对按相似度降序排列，展示匹配依据（序列号相同、名称近似、位置相近）与来源系统。</li>
+              <li>选中候选对后并排展示两实体属性差异：一致项置灰，冲突项高亮，缺失项标“可回填”。</li>
+              <li>「合并」以主实体 IRI 为准，空属性由次实体回填；冲突值不自动选择，进入人工复核队列。</li>
+              <li>「保留两者」后该对不再出现，并记录判定人与时间，防止重复推送。</li>
+            </ul>
+            <p><b>规则与边界</b>：合并可撤销（基于版本回溯），撤销后恢复两条实体及其原有边；批量合并上限为一次 50 对，超出要求分批，避免误操作放大。相似度低于阈值的候选对不进入队列，但可通过手动搜索发起合并。</p>
+            <button class="linkbtn" onclick="jumpProto('fusion')">在原型中查看 →</button>
+          </section>
+
+          <section class="feature-section" id="feature-graph-explore" data-proto="graph">
+            <h3>F9 图谱探索与影响分析 <span class="chip red">P0</span></h3>
+            <div class="fs-meta"><span>关联原型：图谱探索</span><span>·</span><span>角色：全部（消费方只读）</span></div>
+            <p><b>目的</b>：让消费方在一个界面里同时看到“这个实体是什么语义”和“改本体/改实体会影响谁”，减少口头确认。</p>
+            <h4>交互</h4>
+            <ul class="rules-list">
+              <li>搜索实体后以其为中心展开 N 跳邻域（1–3 跳），节点按类着色，边类型在悬停时显示。</li>
+              <li>点击节点更新右侧实体详情与邻域列表，同时高亮相连边；再次点击取消选中。</li>
+              <li>「影响分析」列出依赖该实体或其属性的下游资产：指标、模型、看板、实例，并给出依赖路径。</li>
+              <li>SPARQL 片段可直接运行，结果以表格呈现；查询超时给出明确提示与缩小范围的建议。</li>
+            </ul>
+            <p><b>边界</b>：无结果时展示空状态并保留查询条件；节点过多（&gt; 200）时提示收窄跳数或增加类型过滤，避免画布不可读。消费方看到的属性详情隐藏内部字段与审计信息。</p>
+            <button class="linkbtn" onclick="jumpProto('graph')">在原型中查看 →</button>
+          </section>
+        </div>
+
+        <!-- ========== 规则 ========== -->
+        <div class="doc-pane" data-pane="rules" hidden>
+          <h3>角色与权限</h3>
+          <table class="doc-tbl">
+            <thead><tr><th>能力</th><th>本体工程师</th><th>领域专家</th><th>数据工程师</th><th>消费方</th></tr></thead>
+            <tbody>
+              <tr><td>查看本体与图谱</td><td>✓</td><td>✓</td><td>✓</td><td>✓（隐藏内部字段）</td></tr>
+              <tr><td>新建/修改术语</td><td>✓</td><td>仅提出建议</td><td>—</td><td>—</td></tr>
+              <tr><td>裁决术语冲突</td><td>可发起</td><td>✓</td><td>—</td><td>—</td></tr>
+              <tr><td>编辑类与属性</td><td>✓</td><td>只读 + 评论</td><td>只读</td><td>—</td></tr>
+              <tr><td>运行门禁 / 自动修复</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>批准版本</td><td>不可自批</td><td>✓</td><td>✓（数据组）</td><td>—</td></tr>
+              <tr><td>发布 / 回滚版本</td><td>✓（需全部批准）</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>映射与入图</td><td>只读</td><td>—</td><td>✓</td><td>—</td></tr>
+              <tr><td>实体融合确认</td><td>只读</td><td>✓</td><td>✓</td><td>—</td></tr>
+            </tbody>
+          </table>
+          <p class="tiny muted">原则：编辑者不能独自批准并发布自己的变更；至少一个非编辑角色参与批准。</p>
+
+          <h3>状态机</h3>
+          <table class="doc-tbl">
+            <thead><tr><th>对象</th><th>状态转移</th><th>触发条件</th></tr></thead>
+            <tbody>
+              <tr><td>本体版本</td><td>草稿 → 评审中 → 已发布 / 已废弃</td><td>提交评审需门禁通过；发布需全部批准；废弃需管理员操作并记录原因</td></tr>
+              <tr><td>术语</td><td>待定义 → 已确认 / 冲突 → 已废弃</td><td>有唯一定义且无冲突时可确认；被引用时只能废弃，不能删除</td></tr>
+              <tr><td>类 / 属性</td><td>草稿 → 待校验 → 通过 / 失败</td><td>保存即待校验；门禁运行决定通过或失败</td></tr>
+              <tr><td>融合候选</td><td>待确认 → 已合并 / 已保留</td><td>人工操作；已合并可基于版本回溯撤销</td></tr>
+              <tr><td>入图任务</td><td>排队 → 运行 → 成功 / 部分失败 / 失败</td><td>抽样通过后入队；失败可重试且幂等</td></tr>
+            </tbody>
+          </table>
+
+          <h3>命名与单位规范</h3>
+          <ul class="rules-list">
+            <li>类名 UpperCamelCase，英文单数；属性名 camelCase；IRI 片段与英文名一致，发布后不可变。</li>
+            <li>对象属性以动词开头（<code>has</code>/<code>partOf</code>/<code>locatedIn</code>），数据属性为名词，且必须带单位或枚举定义。</li>
+            <li>数值属性统一为 SI 单位存储，展示层按用户偏好换算；换算在映射或查询层完成，不写入两套数据。</li>
+            <li>布尔属性以 <code>is</code>/<code>has</code> 前缀，禁止用 <code>0/1</code> 字符串表达。</li>
+          </ul>
+
+          <h3>校验与计算口径</h3>
+          <ul class="rules-list">
+            <li>门禁通过率 = 通过规则条目 / 已启用规则条目，四舍五入到整数百分比；未运行视为未通过。</li>
+            <li>层级深度从顶层类计为 1；建议上限 5，超过为提示而非失败。</li>
+            <li>实体相似度为 0–1 的小数，展示两位小数；阈值调整只影响新候选对的进入，不回溯已处理记录。</li>
+            <li>“待确认融合组数”按候选对计数，不按实体计数，避免误解工作量。</li>
+          </ul>
+
+          <h3>审计、回滚与通知</h3>
+          <table class="doc-tbl">
+            <thead><tr><th>动作</th><th>记录内容</th><th>通知对象</th></tr></thead>
+            <tbody>
+              <tr><td>术语消解</td><td>操作人、时间、主/次定义、受影响类列表</td><td>相关领域专家、本体工程师</td></tr>
+              <tr><td>门禁运行</td><td>规则集版本、耗时、通过/失败明细</td><td>本轮编辑者</td></tr>
+              <tr><td>版本发布</td><td>差异清单、批准人、提示级问题、下游影响数</td><td>全部角色、下游资产负责人</td></tr>
+              <tr><td>回滚</td><td>原版本、目标版本、原因、操作人</td><td>全部角色</td></tr>
+              <tr><td>实体合并</td><td>主/次实体、匹配证据、属性回填与冲突值</td><td>数据组</td></tr>
+            </tbody>
+          </table>
+          <p><b>不可逆操作</b>：发布、回滚、物理删除类/属性、批量合并均需二次确认；确认框必须显示影响范围（受影响实例数、下游资产数），而非仅“是否继续”。</p>
+
+          <h3>时间与空状态约定</h3>
+          <ul class="rules-list">
+            <li>时间统一按用户时区展示，审计日志存 UTC；相对时间超过 7 天改为绝对日期。</li>
+            <li>所有列表空状态需给出下一步动作，不得只显示“暂无数据”。</li>
+            <li>加载超过 400ms 显示骨架屏；失败必须提供重试，且保留用户已填内容。</li>
+          </ul>
+        </div>
+      </div><!-- /doc-body -->
+    </div>
+  </section>
+</div><!-- /app-grid -->
+<script>/* ================== 状态 ================== */
+const S = {
+  page: 'dashboard', tab: 'overview', glossFilter: 'all', diffFilter: 'all',
+  expanded: new Set(['Equipment', 'Component', 'WorkOrder']),
+  selectedClass: 'WindTurbine', selectedProp: 'ratedPower',
+  selectedSource: 0, selectedPair: 0, resolvedPairs: 0,
+  approved: false, published: false, gateRunning: false,
+  graphSel: 'WT-2019-0417', graphLabels: true, graphScale: 1, graphMode: 'explore',
+  version: 'v1.2.0'
+};
+
+const PAGE_META = {
+  dashboard: ['工作台', '总览', 'feature-workspace-overview'],
+  glossary: ['术语与词表', '本体设计', 'feature-glossary-conflict'],
+  classes: ['类与层级', '本体设计', 'feature-class-taxonomy'],
+  props: ['属性与关系', '本体设计', 'feature-property-constraint'],
+  validate: ['质量门禁', '本体设计', 'feature-quality-gate'],
+  review: ['评审与发布', '本体设计', 'feature-review-publish'],
+  mapping: ['数据构建', '数据与图谱', 'feature-source-mapping'],
+  fusion: ['实体融合', '数据与图谱', 'feature-entity-fusion'],
+  graph: ['图谱探索', '数据与图谱', 'feature-graph-explore']
+};
+
+/* ================== 数据 ================== */
+let TERMS = [
+  {id:1, term:'风电机组', en:'WindTurbine', def:'将风能转换为电能的完整装备单元，是资产、工单与备件的主对象。', syn:'风机；整机', src:'整机设计部', status:'confirmed'},
+  {id:2, term:'机舱', en:'Nacelle', def:'容纳传动链与发电机的罩体结构，不含内部总成。', syn:'机舱罩', src:'运维服务部', status:'conflict'},
+  {id:3, term:'机舱', en:'NacelleAssembly', def:'传动链、发电机与罩体组成的功能总成。', syn:'机舱总成', src:'整机设计部', status:'conflict'},
+  {id:4, term:'齿轮箱', en:'Gearbox', def:'将叶轮低转速提升至发电机额定转速的增速装置。', syn:'增速齿轮箱', src:'传动组', status:'confirmed'},
+  {id:5, term:'偏航系统', en:'YawSystem', def:'驱动机舱回转以对准风向的机构。', syn:'偏航机构', src:'整机设计部', status:'confirmed'},
+  {id:6, term:'工单', en:'WorkOrder', def:'一次现场作业的执行单据，含计划、人员、备件与结果。', syn:'检修单；任务单', src:'EAM', status:'confirmed'},
+  {id:7, term:'备件', en:'SparePart', def:'库存中可更换的部件或物料。', syn:'配件', src:'供应链', status:'draft'},
+  {id:8, term:'塔筒', en:'Tower', def:'支撑机组的锥形筒体结构。', syn:'塔架', src:'整机设计部', status:'confirmed'}
+];
+
+const CLASSES = {
+  Equipment: {label:'设备', iri:'wt:Equipment', def:'可独立编号并参与资产管理的物理装备。', parent:'—', inst:312, props:['hasSerialNumber','locatedIn'], tag:'核心类'},
+  WindTurbine: {label:'风电机组', iri:'wt:WindTurbine', def:'将风能转换为电能的完整装备单元，是资产管理、工单与备件的主对象。', parent:'Equipment', inst:158, props:['hasSerialNumber','ratedPower','locatedIn','hasWorkOrder'], tag:'核心类'},
+  OffshoreTurbine: {label:'海上机组', iri:'wt:OffshoreTurbine', def:'安装于海上基础的机组，需记录防腐等级与基础型式。', parent:'WindTurbine', inst:42, props:['hasSerialNumber','ratedPower','foundationType'], tag:'普通类'},
+  OnshoreTurbine: {label:'陆上机组', iri:'wt:OnshoreTurbine', def:'安装于陆上基础的机组。', parent:'WindTurbine', inst:116, props:['hasSerialNumber','ratedPower'], tag:'普通类'},
+  Component: {label:'部件', iri:'wt:Component', def:'机组或设备中可独立维护的组成单元。', parent:'Equipment', inst:1284, props:['partOf','hasSerialNumber'], tag:'核心类'},
+  Nacelle: {label:'机舱', iri:'wt:Nacelle', def:'容纳传动链与发电机的罩体结构。', parent:'Component', inst:176, props:['partOf','ratedPower'], tag:'冲突类'},
+  Gearbox: {label:'齿轮箱', iri:'wt:Gearbox', def:'增速传动装置。', parent:'Component', inst:158, props:['partOf'], tag:'普通类'},
+  Blade: {label:'叶片', iri:'wt:Blade', def:'捕获风能的翼型结构件。', parent:'Component', inst:474, props:['partOf'], tag:'普通类'},
+  Tower: {label:'塔筒', iri:'wt:Tower', def:'支撑机组的锥形筒体。', parent:'Component', inst:158, props:['partOf','height'], tag:'普通类'},
+  WorkOrder: {label:'工单', iri:'wt:WorkOrder', def:'一次现场作业的执行单据。', parent:'—', inst:8420, props:['hasWorkOrder','downTime'], tag:'核心类'},
+  InspectionOrder: {label:'巡检工单', iri:'wt:InspectionOrder', def:'按计划执行的巡检任务单。', parent:'WorkOrder', inst:5210, props:['downTime'], tag:'普通类'},
+  RepairOrder: {label:'维修工单', iri:'wt:RepairOrder', def:'故障后维修任务单。', parent:'WorkOrder', inst:3210, props:['downTime'], tag:'普通类'},
+  SparePart: {label:'备件', iri:'wt:SparePart', def:'库存可更换件。', parent:'—', inst:2604, props:['partOf'], tag:'普通类'}
+};
+
+let PROPS = [
+  {name:'ratedPower', cn:'额定功率', kind:'数据属性', domain:'WindTurbine', range:'Decimal · kW', card:'1..1', req:true, status:'待校验'},
+  {name:'hasSerialNumber', cn:'出厂序列号', kind:'数据属性', domain:'Equipment', range:'String', card:'1..1', req:true, status:'通过'},
+  {name:'locatedIn', cn:'所在风场', kind:'对象属性', domain:'WindTurbine', range:'Site', card:'1..1', req:true, status:'通过'},
+  {name:'partOf', cn:'组成于', kind:'对象属性', domain:'Component', range:'Equipment', card:'0..1', req:false, status:'通过'},
+  {name:'hasWorkOrder', cn:'关联工单', kind:'对象属性', domain:'WindTurbine', range:'WorkOrder', card:'0..*', req:false, status:'通过'},
+  {name:'downTime', cn:'停机时长', kind:'数据属性', domain:'WorkOrder', range:'Decimal · h', card:'0..1', req:false, status:'待校验'},
+  {name:'manufactureDate', cn:'出厂日期', kind:'数据属性', domain:'Equipment', range:'Date', card:'0..1', req:false, status:'待校验'}
+];
+
+let ISSUES = [
+  {id:'R-014', level:'fail', cat:'sem', rule:'继承环检测', obj:'Equipment / Component', desc:'Component 的父类链回到 Equipment，形成循环继承', go:'classes'},
+  {id:'R-043', level:'fail', cat:'sem', rule:'术语唯一性', obj:'Nacelle（机舱）', desc:'同名不同义存在 2 个候选定义，实例被拆分到两个类', go:'glossary'},
+  {id:'R-032', level:'fail', cat:'cons', rule:'必填属性值域', obj:'ratedPower', desc:'必填属性在 Component 子类不适用，产生 12 条空值告警', go:'props'},
+  {id:'R-041', level:'fail', cat:'name', rule:'命名规范', obj:'属性 rated_power', desc:'遗留蛇形命名，应为 camelCase', go:'props'},
+  {id:'R-051', level:'warn', cat:'data', rule:'数据兼容性', obj:'12 个实例', desc:'新基数 1..1 与存量实例冲突，需迁移', go:'mapping'},
+  {id:'R-033', level:'warn', cat:'sem', rule:'层级深度', obj:'OffshoreTurbine', desc:'深度 4，接近建议上限 5', go:'classes'}
+];
+
+const DIFFS = [
+  {t:'add', obj:'wt:OffshoreTurbine', desc:'新增类，父类 WindTurbine，挂载 foundationType'},
+  {t:'mod', obj:'wt:Nacelle', desc:'定义收窄为罩体结构，新增同义词“机舱罩”'},
+  {t:'add', obj:'wt:foundationType', desc:'新增数据属性，枚举：单桩/导管架/漂浮式'},
+  {t:'mod', obj:'wt:ratedPower', desc:'基数由 0..1 改为 1..1，影响 12 个存量实例'},
+  {t:'mod', obj:'wt:hasWorkOrder', desc:'新增逆属性 inverseOf: belongsToTurbine'},
+  {t:'del', obj:'wt:nacelleType', desc:'删除冗余属性，语义并入 Nacelle 定义'}
+];
+
+const SOURCES = [
+  {id:'erp', name:'ERP · 设备主数据', rows:12, fields:[
+    {src:'EQ_CODE', val:'WT-2019-0417', tgt:'wt:hasSerialNumber', tr:'trim', st:'ok'},
+    {src:'EQ_NAME', val:'2.0MW 双馈机组', tgt:'rdfs:label', tr:'—', st:'ok'},
+    {src:'RATED_KW', val:'2000', tgt:'wt:ratedPower', tr:'单位 kW', st:'ok'},
+    {src:'EQ_TYPE', val:'DRIVE_DD', tgt:'wt:turbineType', tr:'枚举映射', st:'ok'},
+    {src:'MFG_DATE', val:'2019-04-17', tgt:'wt:manufactureDate', tr:'yyyy-MM-dd', st:'ok'},
+    {src:'SITE_ID', val:'S-0142', tgt:'wt:locatedIn', tr:'引用解析', st:'ok'},
+    {src:'VENDOR', val:'明阳智能', tgt:'—', tr:'', st:'none'},
+    {src:'LAST_MAINT', val:'2026-09-02', tgt:'—', tr:'', st:'none'}
+  ]},
+  {id:'eam', name:'EAM · 工单', rows:9, fields:[
+    {src:'WO_NO', val:'WO-88231', tgt:'wt:hasSerialNumber', tr:'trim', st:'ok'},
+    {src:'EQ_CODE', val:'WT-2019-0417', tgt:'wt:hasWorkOrder', tr:'反向引用', st:'ok'},
+    {src:'DOWN_H', val:'36.5', tgt:'wt:downTime', tr:'单位 h', st:'ok'},
+    {src:'OWNER', val:'张伟', tgt:'wt:assignedTo', tr:'人员解析', st:'ok'},
+    {src:'PART_NO', val:'SP-GB-77', tgt:'wt:usesPart', tr:'物料解析', st:'ok'},
+    {src:'REMARK', val:'齿轮箱异响', tgt:'—', tr:'', st:'none'}
+  ]},
+  {id:'scada', name:'SCADA · 时序', rows:24, fields:[
+    {src:'TURBINE_ID', val:'WT-2019-0417', tgt:'wt:hasSerialNumber', tr:'映射主键', st:'ok'},
+    {src:'POWER_AVG', val:'1863.2', tgt:'wt:avgPower', tr:'10min 聚合', st:'ok'},
+    {src:'WIND_SPEED', val:'8.42', tgt:'wt:windSpeed', tr:'单位 m/s', st:'ok'},
+    {src:'TS', val:'2026-11-21T09:40Z', tgt:'wt:observedAt', tr:'UTC → 本地', st:'warn'}
+  ]},
+  {id:'mdm', name:'供应商 MDM', rows:7, fields:[
+    {src:'SUP_ID', val:'SUP-0031', tgt:'wt:manufacturedBy', tr:'实体解析', st:'ok'},
+    {src:'SUP_NAME', val:'明阳智能', tgt:'rdfs:label', tr:'—', st:'ok'},
+    {src:'CREDIT', val:'AA', tgt:'—', tr:'', st:'none'}
+  ]}
+];
+
+let PAIRS = [
+  {score:0.94, why:'序列号相同 · 名称近似 · 同风场',
+   a:{iri:'wt:WT-2019-0417', name:'WT-2019-0417', src:'本体图谱', props:[['序列号','SN-2019-0417'],['额定功率','2000 kW'],['所属风场','张北一期'],['投运日期','2019-05-12']]},
+   b:{iri:'v:EQ-20190417', name:'EQ-20190417', src:'ERP', props:[['序列号','SN-2019-0417'],['额定功率','2.0 MW'],['所属风场','张北一号'],['投运日期','2019-05-12']]}},
+  {score:0.91, why:'序列号相同 · 制造商一致',
+   a:{iri:'wt:GB-0417-02', name:'GB-0417-02', src:'本体图谱', props:[['型号','FD-2000'],['序列号','GB-2019-0417-02'],['生产商','南高齿']]},
+   b:{iri:'v:MAT-77120', name:'MAT-77120', src:'备件系统', props:[['型号','FD-2000'],['序列号','GB-2019-0417-02'],['生产商','南京高精传动']]}},
+  {score:0.88, why:'名称近似 · 位置相近',
+   a:{iri:'wt:WT-2021-0882', name:'WT-2021-0882', src:'本体图谱', props:[['序列号','SN-2021-0882'],['所属风场','张北一期'],['机型','2.0MW']]},
+   b:{iri:'v:EQ-20210882', name:'EQ-20210882', src:'ERP', props:[['序列号','SN-2021-0882'],['所属风场','张北一期'],['机型','2.0MW-DE']]}}
+];
+
+const GRAPH = {
+  nodes: [
+    {id:'WT-2019-0417', label:'WT-2019-0417', type:'WindTurbine', color:'#1f4fe0', x:350, y:175, r:11, props:[['序列号','SN-2019-0417'],['额定功率','2000 kW'],['投运日期','2019-05-12'],['所属风场','张北一期']]},
+    {id:'WT-2021-0882', label:'WT-2021-0882', type:'WindTurbine', color:'#1f4fe0', x:185, y:78, r:9, props:[['序列号','SN-2021-0882'],['额定功率','2000 kW'],['所属风场','张北一期']]},
+    {id:'NC-0417', label:'NC-0417', type:'Nacelle', color:'#0d9488', x:470, y:96, r:8, props:[['所属机组','WT-2019-0417'],['部件类型','机舱']]},
+    {id:'GB-0417-02', label:'GB-0417-02', type:'Gearbox', color:'#0d9488', x:545, y:196, r:8, props:[['型号','FD-2000'],['生产商','南高齿']]},
+    {id:'BL-A-01', label:'BL-A-01', type:'Blade', color:'#0d9488', x:300, y:52, r:8, props:[['所属机组','WT-2019-0417'],['长度','56.5 m']]},
+    {id:'TW-0417', label:'TW-0417', type:'Tower', color:'#0d9488', x:315, y:300, r:8, props:[['高度','90 m'],['所属机组','WT-2019-0417']]},
+    {id:'WO-88231', label:'WO-88231', type:'WorkOrder', color:'#7c3aed', x:500, y:300, r:9, props:[['类型','维修工单'],['停机时长','36.5 h'],['负责人','张伟']]},
+    {id:'WO-88290', label:'WO-88290', type:'WorkOrder', color:'#7c3aed', x:140, y:262, r:9, props:[['类型','巡检工单'],['停机时长','4.0 h']]},
+    {id:'张伟', label:'张伟', type:'Person', color:'#d97706', x:625, y:118, r:7, props:[['岗位','现场服务工程师'],['班组','运维一班']]},
+    {id:'运维一班', label:'运维一班', type:'Team', color:'#d97706', x:632, y:52, r:7, props:[['人数','12'],['驻地','张北']]},
+    {id:'SP-GB-77', label:'SP-GB-77', type:'SparePart', color:'#64748b', x:625, y:268, r:7, props:[['名称','齿轮箱总成'],['库存','3']]},
+    {id:'明阳智能', label:'明阳智能', type:'Supplier', color:'#64748b', x:88, y:170, r:7, props:[['类型','整机供应商'],['评级','AA']]}
+  ],
+  edges: [
+    ['WT-2019-0417','NC-0417','hasComponent'],['WT-2019-0417','GB-0417-02','hasComponent'],
+    ['WT-2019-0417','BL-A-01','hasComponent'],['WT-2019-0417','TW-0417','hasComponent'],
+    ['WT-2019-0417','WO-88231','hasWorkOrder'],['WT-2021-0882','WO-88290','hasWorkOrder'],
+    ['WO-88231','张伟','assignedTo'],['WO-88231','SP-GB-77','usesPart'],
+    ['张伟','运维一班','memberOf'],['WT-2021-0882','明阳智能','manufacturedBy'],
+    ['WT-2019-0417','WT-2021-0882','sameModel']
+  ]
+};
+
+/* ================== 基础工具 ================== */
+function toast(kind, msg){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.innerHTML = '<span class="ti">' + (kind==='ok'?'✓':kind==='bad'?'!':'▸') + '</span><span>' + msg + '</span>';
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(6px)'; el.style.transition='.25s'; }, 2600);
+  setTimeout(()=>el.remove(), 3000);
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function $(sel){ return document.querySelector(sel); }
+function failCount(){ return ISSUES.filter(i=>i.level==='fail' && !i.resolved).length; }
+function gateRate(){ return Math.round((18 - failCount())/18*100); }
+function gatePass(){ return failCount() === 0; }
+
+/* ================== 工作台联动 ================== */
+function renderDashboard(){
+  const fail = failCount(), rate = gateRate();
+  const conflicts = TERMS.filter(t=>t.status==='conflict').length;
+  const fusionLeft = PAIRS.length;
+
+  const banner = document.getElementById('dashBanner');
+  if(banner){
+    if(S.published){
+      banner.className = 'note ok';
+      banner.innerHTML = '<span class="ni">✓</span><span><b>本体 v1.3.0 已发布</b>（2026-11-21）。18 项质量门禁全部通过，已作为图谱构建与查询的默认语义层。</span>';
+    } else if(gatePass()){
+      banner.className = 'note ok';
+      banner.innerHTML = '<span class="ni">✓</span><span><b>本体 v1.3.0-draft</b> 质量门禁已全部通过（' + rate + '%）' +
+        (S.approved ? '，评审组已批准，可发布 v1.3.0。' : '，等待评审组批准后即可发布。') + '</span>';
+    } else {
+      banner.className = 'note info';
+      banner.innerHTML = '<span class="ni">▸</span><span><b>本体 v1.3.0-draft</b> 正在设计中。质量门禁 ' + fail + ' 项未通过，需修复后才能提交评审。预计覆盖 <b>12 个业务域</b>。</span>';
+    }
+  }
+
+  const body = document.getElementById('todoBody');
+  if(body){
+    const rows = [];
+    if(conflicts > 0){
+      const names = TERMS.filter(t=>t.status==='conflict').map(t=>'“' + t.term + '”');
+      rows.push(['<span class="chip red"><span class="d"></span>冲突</span>', names[0] + ' 存在 ' + conflicts + ' 个候选定义', '术语', 'glossary']);
+    }
+    const propIssue = ISSUES.filter(i=>!i.resolved && (i.cat==='cons' || i.cat==='name')).length;
+    if(propIssue > 0) rows.push(['<span class="chip amber">必填</span>', propIssue + ' 项属性约束待修复（值域 / 命名）', '属性', 'props']);
+    ISSUES.filter(i=>!i.resolved && i.level==='fail' && i.cat==='sem' && i.id!=='R-043').forEach(i=>{
+      rows.push(['<span class="chip red"><span class="d"></span>失败</span>', '规则 ' + i.id + ' ' + i.rule + '未通过', '门禁', 'validate']);
+    });
+    if(fusionLeft > 0) rows.push(['<span class="chip blue">融合</span>', fusionLeft + ' 组实体待人工确认', '图谱', 'fusion']);
+    if(!S.published && gatePass() && S.approved) rows.push(['<span class="chip green">发布</span>', '评审已全部批准，可发布 v1.3.0', '评审', 'review']);
+
+    body.innerHTML = rows.length ? rows.map(r=>
+      '<tr class="clickable" onclick="go(\'' + r[3] + '\')"><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td class="muted tiny">' + r[2] + '</td></tr>'
+    ).join('') : '<tr><td colspan="3"><div class="empty" style="padding:10px 0"><span class="ei">✓</span>没有待处理事项，本体已就绪。</div></td></tr>';
+  }
+
+  const kf = document.getElementById('kpiFusion');
+  if(kf){
+    kf.textContent = fusionLeft > 0 ? ('待消歧 ' + fusionLeft + ' 组') : '本轮候选已全部确认';
+    kf.className = 'd ' + (fusionLeft > 0 ? 'warn' : 'up');
+  }
+}
+
+/* ================== 导航 ================== */
+function go(page, opts){
+  opts = opts || {};
+  if(!PAGE_META[page]) return;
+  S.page = page;
+  document.querySelectorAll('#pbody .page').forEach(p=>{ p.hidden = p.dataset.page !== page; });
+  document.querySelectorAll('.pnav .nav-item').forEach(b=>{
+    if(b.dataset.page === page) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+  const m = PAGE_META[page];
+  $('#pageTitle').textContent = m[0];
+  $('#pageCrumb').textContent = m[1];
+  $('#urlPath').textContent = page + (page==='graph' ? '?center=WT-2019-0417&depth=2' : '');
+  $('#pageActions').innerHTML = '<button class="btn sm ghost" data-link="' + m[2] + '" title="查看对应需求">关联需求 ↗</button>';
+  if(page === 'dashboard') renderDashboard();
+  if(page === 'glossary') renderGlossary();
+  if(page === 'classes'){ renderTree(); renderClassDetail(); }
+  if(page === 'props') renderProps();
+  if(page === 'validate') renderGate();
+  if(page === 'review') renderDiff();
+  if(page === 'mapping') renderSources();
+  if(page === 'fusion') renderPairs();
+  if(page === 'graph') buildGraph();
+  if(!opts.quiet && document.body.classList.contains('textmode') === false) focusFeature(m[2]);
+}
+function jumpProto(page){
+  go(page, {quiet:true});
+  const el = $('.browser');
+  if(el){ el.classList.remove('proto-flash'); void el.offsetWidth; el.classList.add('proto-flash'); }
+}
+document.addEventListener('click', function(e){
+  const n = e.target.closest('.pnav .nav-item');
+  if(n) go(n.dataset.page);
+});
+
+/* ================== 文档联动 ================== */
+function setTab(tab){
+  S.tab = tab;
+  document.querySelectorAll('.doctabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===tab?'true':'false'));
+  document.querySelectorAll('.doc-pane').forEach(p=>{ p.hidden = p.dataset.pane!==tab; });
+  $('#docBody').scrollTop = 0;
+}
+function focusFeature(id){
+  if(!id) return;
+  setTab('detail');
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.scrollIntoView({block:'start', behavior:'smooth'});
+  document.querySelectorAll('.feature-section.flash').forEach(x=>x.classList.remove('flash'));
+  el.classList.add('flash');
+  setTimeout(()=>el.classList.remove('flash'), 1800);
+}
+document.addEventListener('click', function(e){
+  const link = e.target.closest('[data-link]');
+  if(link && !document.body.classList.contains('textmode')) focusFeature(link.dataset.link);
+});
+function linkEl(sel, feature){
+  const el = $(sel); if(el && !el.dataset.link) el.dataset.link = feature;
+}
+function setMode(mode){
+  const body = document.body;
+  body.classList.toggle('textmode', mode === 'text');
+  $('#mode-split').setAttribute('aria-pressed', mode==='split' ? 'true':'false');
+  $('#mode-text').setAttribute('aria-pressed', mode==='text' ? 'true':'false');
+  if(mode === 'text') buildEmbedded(); else { const ep = document.getElementById('embedded-proto'); if(ep) ep.remove(); }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function buildEmbedded(){
+  const host = document.querySelector('.feature-section');
+  if(!host || document.getElementById('embedded-proto')) return;
+  const page = document.querySelector('#pbody .page[data-page="'+S.page+'"]') || document.querySelector('#pbody .page');
+  const box = document.createElement('div');
+  box.className = 'embedded-proto'; box.id = 'embedded-proto';
+  box.innerHTML = '<div class="ep-bar">原型快照 · ' + esc(PAGE_META[S.page][0]) + '（只读）</div><div class="ep-inner"></div>';
+  const inner = box.querySelector('.ep-inner');
+  const clone = page.cloneNode(true);
+  clone.hidden = false;
+  clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+  clone.querySelectorAll('[onclick],[oninput],[onchange],[onkeydown]').forEach(n=>{ n.removeAttribute('onclick'); n.removeAttribute('oninput'); n.removeAttribute('onchange'); n.removeAttribute('onkeydown'); });
+  clone.style.pointerEvents = 'none';
+  inner.appendChild(clone);
+  host.appendChild(box);
+}
+document.querySelectorAll('.feature-section').forEach(sec=>{
+  sec.addEventListener('click', function(e){
+    if(e.target.closest('button,a,input,select')) return;
+    if(document.body.classList.contains('textmode')) return;
+    go(sec.dataset.proto, {quiet:true});
+  });
+});
+linkEl('.kpi-grid', 'feature-workspace-overview');
+linkEl('#btnResolve', 'feature-glossary-conflict');
+linkEl('#btnRunGate', 'feature-quality-gate');
+linkEl('#btnPublish', 'feature-review-publish');/* ================== 术语表 ================== */
+function setGlossFilter(f){
+  S.glossFilter = f;
+  document.querySelectorAll('[data-gfilter]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.gfilter===f?'true':'false'));
+  renderGlossary();
+}
+function glossStatus(st){
+  if(st==='confirmed') return '<span class="chip green"><span class="d"></span>已确认</span>';
+  if(st==='conflict') return '<span class="chip red"><span class="d"></span>冲突</span>';
+  return '<span class="chip amber"><span class="d"></span>待定义</span>';
+}
+function renderGlossary(){
+  const body = document.getElementById('glossaryBody'); if(!body) return;
+  const q = ((document.getElementById('glossSearch')||{}).value || '').trim().toLowerCase();
+  const rows = TERMS.filter(t=>{
+    if(S.glossFilter==='conflict' && t.status!=='conflict') return false;
+    if(S.glossFilter==='draft' && t.status!=='draft') return false;
+    if(!q) return true;
+    return (t.term+t.en+t.syn+t.def+t.src).toLowerCase().indexOf(q) >= 0;
+  });
+  body.innerHTML = rows.length ? rows.map(t=>
+    '<tr class="clickable" onclick="selectTerm('+t.id+')"><td><b>'+esc(t.term)+'</b></td>'+
+    '<td class="mono" style="font-size:10.5px">'+esc(t.en)+'</td>'+
+    '<td style="min-width:150px">'+esc(t.def)+'</td>'+
+    '<td class="muted">'+esc(t.syn)+'</td>'+
+    '<td>'+glossStatus(t.status)+'</td></tr>'
+  ).join('') : '<tr><td colspan="5"><div class="empty"><span class="ei">⌕</span>没有匹配的术语，试试清空搜索或切换筛选。</div></td></tr>';
+
+  const conflicts = TERMS.filter(t=>t.status==='conflict').length;
+  const badge = document.getElementById('navGlossaryBadge');
+  if(badge){ badge.textContent = conflicts; badge.style.display = conflicts ? '' : 'none'; }
+  const gc = document.getElementById('gconfCnt'); if(gc) gc.textContent = conflicts;
+  const card = document.getElementById('conflictCard');
+  if(card) card.hidden = conflicts === 0;
+  const banner = document.getElementById('glossBanner');
+  if(banner){
+    if(conflicts === 0){
+      banner.className = 'note ok mt8';
+      banner.innerHTML = '<span class="ni">✓</span><span><b>术语冲突已消解</b>：词条唯一性规则通过，可继续建类或提交评审。</span>';
+    } else {
+      banner.className = 'note warn mt8';
+      banner.innerHTML = '<span class="ni">!</span><span><b>' + conflicts + ' 条冲突词条</b>：同名不同义或一义多名会导致同一个业务对象在图中分裂。发布前必须收敛为唯一词条。</span>';
+    }
+  }
+  if(conflicts > 0) renderConflictOptions();
+}
+function selectTerm(id){
+  const t = TERMS.find(x=>x.id===id);
+  if(!t) return;
+  toast('info', '已选中术语：' + t.term + '（' + t.en + '）· 来源 ' + t.src);
+}
+function openTermModal(){
+  openModal('新建术语', [
+    {id:'t-cn', label:'中文名', value:'变桨系统'},
+    {id:'t-en', label:'英文名（IRI 片段）', value:'PitchSystem'},
+    {id:'t-def', label:'业务定义', value:'调节叶片桨距角以控制功率与载荷的机构。', type:'textarea'},
+    {id:'t-syn', label:'同义词（分号分隔）', value:'变桨机构'}
+  ], function(){
+    const cn = document.getElementById('t-cn').value.trim();
+    const en = document.getElementById('t-en').value.trim();
+    if(!cn){ toast('bad','中文名必填'); return false; }
+    if(!/^[A-Z][A-Za-z0-9]*$/.test(en)){ toast('bad','英文名需为 UpperCamelCase'); return false; }
+    if(TERMS.some(t=>t.en.toLowerCase() === en.toLowerCase())){ toast('bad','英文名已存在，请检查是否与既有词条同义'); return false; }
+    TERMS.push({id:Date.now(), term:cn, en:en, def:document.getElementById('t-def').value, syn:document.getElementById('t-syn').value, src:'手工登记', status:'draft'});
+    renderGlossary();
+    toast('ok','已登记术语“' + cn + '”，状态为待定义');
+  });
+}
+function renderConflictOptions(){
+  const box = document.getElementById('conflictOptions'); if(!box) return;
+  const cs = TERMS.filter(t=>t.status==='conflict');
+  box.innerHTML = cs.map((t,i)=>
+    '<label class="row" style="align-items:flex-start;gap:7px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;margin-bottom:6px;cursor:pointer">'+
+    '<input type="radio" name="cmain" value="'+t.id+'"'+(i===0?' checked':'')+'>'+
+    '<span><b>'+esc(t.term)+' / '+esc(t.en)+'</b><br><span class="tiny muted">'+esc(t.def)+' · 来源：'+esc(t.src)+'</span></span></label>'
+  ).join('');
+}
+function syncConflictMode(){
+  const m = document.querySelector('input[name="cmode"]:checked');
+  const hint = document.getElementById('splitHint');
+  if(hint) hint.hidden = !(m && m.value === 'split');
+}
+function resolveConflict(){
+  const cs = TERMS.filter(t=>t.status==='conflict');
+  if(!cs.length) return;
+  const mainId = parseInt((document.querySelector('input[name="cmain"]:checked')||{}).value || cs[0].id, 10);
+  const mode = (document.querySelector('input[name="cmode"]:checked')||{value:'syn'}).value;
+  const main = TERMS.find(t=>t.id===mainId);
+  const other = cs.find(t=>t.id!==mainId);
+  if(mode === 'syn'){
+    main.syn = (main.syn ? main.syn + '；' : '') + other.term + '总成';
+    main.status = 'confirmed';
+    TERMS = TERMS.filter(t=>t.id!==other.id);
+    toast('ok', '已合并为同义词：主定义「' + main.def.slice(0,12) + '…」，引用已自动改指');
+  } else {
+    main.term = '机舱'; main.en = 'Nacelle'; main.def = '容纳传动链与发电机的罩体结构。'; main.status = 'confirmed';
+    other.term = '机舱总成'; other.en = 'NacelleAssembly'; other.def = '传动链、发电机与罩体组成的功能总成。'; other.status = 'confirmed';
+    toast('ok', '已拆分为 Nacelle 与 NacelleAssembly，并生成待补充 partOf 约束任务');
+  }
+  const issue = ISSUES.find(i=>i.id==='R-043');
+  if(issue) issue.resolved = true;
+  renderGlossary(); renderGate();
+}
+document.addEventListener('change', function(e){
+  if(e.target.name === 'cmode') syncConflictMode();
+});
+
+/* ================== 类与层级 ================== */
+function treeHtml(parent, depth){
+  const kids = Object.keys(CLASSES).filter(k=>CLASSES[k].parent === parent);
+  return kids.map(k=>{
+    const c = CLASSES[k];
+    const hasKids = Object.keys(CLASSES).some(x=>CLASSES[x].parent===k);
+    const open = S.expanded.has(k);
+    let h = '<div class="tree-node'+(S.selectedClass===k?' sel':'')+'" onclick="selectClass(\''+k+'\')">'+
+      '<span class="tw" onclick="event.stopPropagation();toggleExpand(\''+k+'\')">'+(hasKids ? (open?'▾':'▸') : '')+'</span>'+
+      '<span class="ic">'+(hasKids?'◇':'·')+'</span><span>'+esc(c.label)+'</span>'+
+      '<span class="cnt">'+c.inst+'</span></div>';
+    if(hasKids && open) h += '<div class="tree-children">' + treeHtml(k, depth+1) + '</div>';
+    return h;
+  }).join('');
+}
+function renderTree(){
+  const el = document.getElementById('classTree'); if(!el) return;
+  el.innerHTML = treeHtml('—', 1);
+}
+function toggleExpand(k){
+  if(S.expanded.has(k)) S.expanded.delete(k); else S.expanded.add(k);
+  renderTree();
+}
+function selectClass(k){
+  S.selectedClass = k;
+  const c = CLASSES[k];
+  if(c && c.parent !== '—') S.expanded.add(c.parent);
+  renderTree(); renderClassDetail();
+}
+function renderClassDetail(){
+  const c = CLASSES[S.selectedClass]; if(!c) return;
+  const set = (id,v)=>{ const el=document.getElementById(id); if(el && el.value!==v) el.value = v; };
+  const t = document.getElementById('clsName'); if(t) t.textContent = c.en + ' · ' + c.label;
+  set('clsLabel', c.label); set('clsIri', c.iri); set('clsDef', c.def);
+  const p = document.getElementById('clsParent');
+  if(p) p.value = c.parent === '—' ? '—（顶层）' : (c.parent === 'Equipment' ? 'Equipment（设备）' : 'PhysicalAsset（物理资产）');
+  const tag = document.getElementById('clsTag');
+  if(tag){
+    tag.textContent = c.tag;
+    tag.className = 'chip ' + (c.tag==='冲突类' ? 'red' : c.tag==='核心类' ? 'blue' : 'line');
+  }
+  const warn = document.getElementById('classWarn'); if(warn) warn.hidden = true;
+}
+function onClassParentChange(){
+  const warn = document.getElementById('classWarn'); if(warn) warn.hidden = false;
+}
+function markDirty(){}
+function resetClass(){ renderClassDetail(); toast('info','已还原为最近一次保存的内容'); }
+function saveClass(){
+  const c = CLASSES[S.selectedClass]; if(!c) return;
+  const label = (document.getElementById('clsLabel')||{}).value || c.label;
+  const def = (document.getElementById('clsDef')||{}).value || c.def;
+  c.label = label; c.def = def;
+  const issue = ISSUES.find(i=>i.id==='R-014');
+  if(issue && !issue.resolved){
+    issue.resolved = true;
+    toast('ok', '已保存并解除 Component → Equipment 的继承环，R-014 关闭');
+  } else {
+    toast('ok', '类定义已保存，增量校验通过');
+  }
+  renderTree(); renderClassDetail(); renderGate();
+}
+function openClassModal(){
+  openModal('新建类', [
+    {id:'m-cn', label:'中文标签', value:'变流器'},
+    {id:'m-en', label:'英文名（IRI 片段）', value:'Converter'},
+    {id:'m-def', label:'业务定义', value:'将发电机输出转换为并网电能的装置。', type:'textarea'}
+  ], function(){
+    const en = document.getElementById('m-en').value.trim();
+    const cn = document.getElementById('m-cn').value.trim();
+    if(!/^[A-Z][A-Za-z0-9]*$/.test(en)){ toast('bad','英文名需为 UpperCamelCase'); return false; }
+    const key = en; CLASSES[key] = {label:cn||en, iri:'wt:'+en, def:(document.getElementById('m-def').value||''), parent:S.selectedClass, inst:0, props:['partOf'], tag:'普通类'};
+    S.expanded.add(S.selectedClass);
+    renderTree(); selectClass(key); renderGate();
+    toast('ok','已创建类 '+en+'，继承父类属性待确认');
+  });
+}
+
+/* ================== 属性 ================== */
+function propStatus(s){
+  if(s==='通过') return '<span class="chip green">通过</span>';
+  if(s==='失败') return '<span class="chip red">失败</span>';
+  return '<span class="chip amber">待校验</span>';
+}
+function renderProps(){
+  const body = document.getElementById('propBody'); if(!body) return;
+  const q = ((document.getElementById('propSearch')||{}).value||'').trim().toLowerCase();
+  const rows = PROPS.filter(p=>!q || (p.name+p.cn+p.domain+p.range).toLowerCase().indexOf(q)>=0);
+  body.innerHTML = rows.length ? rows.map(p=>
+    '<tr class="clickable'+(S.selectedProp===p.name?' sel':'')+'" onclick="selectProp(\''+p.name+'\')">'+
+    '<td><b class="mono">'+esc(p.name)+'</b><br><span class="tiny muted">'+esc(p.cn)+'</span></td>'+
+    '<td><span class="chip '+(p.kind==='对象属性'?'violet':'line')+'">'+p.kind+'</span></td>'+
+    '<td class="tiny">'+esc(p.domain)+' <span class="muted">→</span> '+esc(p.range)+'</td>'+
+    '<td class="mono">'+esc(p.card)+'</td>'+
+    '<td>'+(p.req?'<span class="chip amber">必填</span>':'<span class="tiny muted">—</span>')+'</td>'+
+    '<td>'+propStatus(p.status)+'</td></tr>'
+  ).join('') : '<tr><td colspan="6"><div class="empty"><span class="ei">⌕</span>没有匹配的属性。</div></td></tr>';
+  const chip = document.getElementById('propIssueChip');
+  const un = ISSUES.filter(i=>i.obj.indexOf('ratedPower')>=0 || i.id==='R-041').filter(i=>!i.resolved).length;
+  if(chip){ chip.textContent = un + ' 项待修复'; chip.className = 'chip ' + (un?'amber':'green'); }
+  const nb = document.getElementById('navPropBadge');
+  if(nb){ nb.textContent = un; nb.style.display = un ? '' : 'none'; }
+  selectProp(S.selectedProp, true);
+}
+function selectProp(name, silent){
+  if(!name) return;
+  S.selectedProp = name;
+  const p = PROPS.find(x=>x.name===name); if(!p) return;
+  document.querySelectorAll('#propBody tr').forEach(tr=>tr.classList.toggle('sel', tr.textContent.indexOf(name)>=0));
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
+  const t=document.getElementById('propEdTitle'); if(t) t.textContent = p.name + ' · ' + p.cn;
+  const k=document.getElementById('propEdKind'); if(k){ k.textContent = p.kind; k.className='chip '+(p.kind==='对象属性'?'violet':'line'); }
+  set('propName', p.name);
+  set('propDomain', p.domain);
+  set('propUnit', p.range);
+  set('propMin', p.card.split('..')[0]);
+  set('propMax', p.card.split('..')[1]);
+  const r = document.getElementById('propRange');
+  if(r){ r.selectedIndex = p.range.indexOf('String')>=0?1 : p.range.indexOf('Date')>=0?2 : p.range.indexOf('Class')>=0||p.kind==='对象属性'?4 : 0; }
+  const sw = document.getElementById('propRequired');
+  if(sw){ sw.setAttribute('aria-checked', p.req?'true':'false'); sw.classList.toggle('on', p.req); }
+  const warn = document.getElementById('propWarn'); if(warn) warn.hidden = !p.req;
+  if(!silent) toast('info','正在编辑 '+p.name+'（未保存修改不会生效）');
+}
+function markPropDirty(){ const h=document.getElementById('propDirtyHint'); if(h) h.textContent='未保存'; }
+function checkPropRange(){
+  const u = document.getElementById('propUnit');
+  if(!u) return;
+  const bad = !u.value.trim();
+  u.classList.toggle('err', bad);
+  if(bad) toast('bad','值域 / 单位不能为空');
+}
+function toggleRequired(){
+  const sw = document.getElementById('propRequired'); if(!sw) return;
+  const on = sw.getAttribute('aria-checked') !== 'true';
+  sw.setAttribute('aria-checked', on?'true':'false');
+  const warn = document.getElementById('propWarn'); if(warn) warn.hidden = !on;
+  markPropDirty();
+  if(!on){
+    const issue = ISSUES.find(i=>i.id==='R-032');
+    if(issue && !issue.resolved){ issue.resolved = true; toast('ok','已取消必填，R-032 关闭'); renderGate(); }
+  }
+}
+function revertProp(){
+  const h=document.getElementById('propDirtyHint'); if(h) h.textContent='';
+  selectProp(S.selectedProp, true);
+  toast('info','已还原为最近一次保存的值');
+}
+function saveProp(){
+  const p = PROPS.find(x=>x.name===S.selectedProp); if(!p) return;
+  const name = (document.getElementById('propName')||{}).value.trim();
+  const unit = (document.getElementById('propUnit')||{}).value.trim();
+  if(!/^[a-z][A-Za-z0-9]*$/.test(name)){ toast('bad','属性名需为 camelCase（小写开头）'); return; }
+  if(!unit){ toast('bad','值域 / 单位不能为空，无法保存'); return; }
+  const old = p.name;
+  p.name = name; p.range = unit;
+  p.card = ((document.getElementById('propMin')||{}).value||'0') + '..' + ((document.getElementById('propMax')||{}).value||'*');
+  p.req = document.getElementById('propRequired').getAttribute('aria-checked') === 'true';
+  p.domain = (document.getElementById('propDomain')||{}).value || p.domain;
+  p.status = '待校验';
+  if(old !== name) S.selectedProp = name;
+  const issue = ISSUES.find(i=>i.id==='R-032');
+  if(issue && !issue.resolved && p.req){ issue.resolved = true; }
+  const h=document.getElementById('propDirtyHint'); if(h) h.textContent='';
+  renderProps(); renderGate();
+  toast('ok','属性已保存为待校验状态，门禁通过率已更新');
+}
+function openPropModal(){
+  openModal('新建属性', [
+    {id:'m-pn', label:'属性名（camelCase）', value:'cutInSpeed'},
+    {id:'m-pc', label:'中文标签', value:'切入风速'},
+    {id:'m-pv', label:'值域 / 单位', value:'Decimal · m/s'}
+  ], function(){
+    const n = document.getElementById('m-pn').value.trim();
+    if(!/^[a-z][A-Za-z0-9]*$/.test(n)){ toast('bad','属性名需为 camelCase'); return false; }
+    PROPS.push({name:n, cn:document.getElementById('m-pc').value||n, kind:'数据属性', domain:'WindTurbine', range:document.getElementById('m-pv').value||'String', card:'0..1', req:false, status:'待校验'});
+    S.selectedProp = n; renderProps(); renderGate();
+    toast('ok','已新增属性 '+n+'，等待门禁校验');
+  });
+}/* ================== 质量门禁 ================== */
+function renderGate(){
+  const fail = failCount(), rate = gateRate(), total = 18;
+  const t = document.getElementById('gateTitle');
+  if(t) t.textContent = fail ? ('未通过 · ' + fail + ' 项失败') : '已通过 · 全部门禁通过';
+  const r = document.getElementById('gateRate');
+  if(r){ r.textContent = rate + '%'; r.style.color = fail ? '#b45309' : '#0f7a4d'; }
+  const bar = document.getElementById('gateBar');
+  if(bar){ bar.style.width = rate + '%'; bar.style.background = fail ? 'linear-gradient(90deg,#f0b429,#e07b39)' : 'linear-gradient(90deg,#34d399,#0d9488)'; }
+  const cats = {sem:0, cons:0, name:0};
+  ISSUES.filter(i=>i.level==='fail' && !i.resolved).forEach(i=>{ if(cats[i.cat]!==undefined) cats[i.cat]++; });
+  const setT=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent = v; };
+  setT('gSem', cats.sem ? cats.sem + ' 失败' : '通过');
+  setT('gCons', cats.cons ? cats.cons + ' 失败' : '通过');
+  setT('gName', cats.name ? cats.name + ' 失败' : '通过');
+  const k = document.getElementById('kpiGate');
+  if(k) k.innerHTML = rate + '<small>%</small>';
+  const kh = document.getElementById('kpiGateHint');
+  if(kh) kh.textContent = fail ? ((total-fail) + ' / ' + total + ' 规则通过') : '全部门禁通过';
+  const block = document.getElementById('gateBlockNote');
+  if(block) block.hidden = fail === 0;
+  const pass = document.getElementById('gatePassNote');
+  if(pass) pass.hidden = fail !== 0;
+  const cnt = document.getElementById('issueCount');
+  if(cnt) cnt.textContent = ISSUES.filter(i=>!i.resolved).length + ' 条待处理';
+  const note = document.getElementById('reviewNote');
+  if(note) note.hidden = !ISSUES.some(i=>i.id==='R-043' && !i.resolved);
+  const pub = document.getElementById('btnPublish');
+  if(pub && !S.published){
+    pub.disabled = !(gatePass() && S.approved);
+    pub.textContent = '发布 v1.3.0';
+  }
+  const hint = document.getElementById('publishHint');
+  if(hint && !S.published){
+    hint.textContent = gatePass() ? (S.approved ? '发布条件已满足，可发布。' : '发布条件：门禁已通过，等待评审组批准。') : '发布条件：门禁通过 + 全部评审组批准（当前门禁未通过）。';
+  }
+  const steps = document.querySelectorAll('#methodSteps li');
+  if(steps.length === 7){
+    steps.forEach((li,i)=>{ li.classList.remove('done','cur'); if(i<3) li.classList.add('done'); });
+    if(gatePass()){ steps[3].classList.add('done'); steps[4].classList.add('done'); steps[5].classList.add('done'); steps[6].classList.add('cur'); }
+    else { steps[3].classList.add('cur'); }
+    const pct = gatePass() ? 92 : 62;
+    const mp = document.getElementById('methodPct'); if(mp) mp.textContent = pct + '%';
+  }
+  renderIssues();
+  renderDashboard();
+}
+function renderIssues(){
+  const body = document.getElementById('issueBody'); if(!body) return;
+  const onlyFail = (document.getElementById('onlyFail')||{}).checked;
+  const list = ISSUES.filter(i=>!onlyFail || i.level === 'fail');
+  body.innerHTML = list.length ? list.map(i=>{
+    const lv = i.resolved ? '<span class="chip green">已关闭</span>' : (i.level==='fail' ? '<span class="chip red"><span class="d"></span>失败</span>' : '<span class="chip amber">提示</span>');
+    const btn = i.resolved ? '' : '<button class="btn sm" onclick="handleIssue(\''+i.id+'\')">去处理</button>';
+    return '<tr'+(i.resolved?' style="opacity:.55"':'')+'><td>'+lv+'</td>'+
+      '<td class="mono" style="font-size:10.5px">'+i.id+'<br><span class="tiny muted" style="font-family:var(--sans)">'+esc(i.rule)+'</span></td>'+
+      '<td class="tiny"><b>'+esc(i.obj)+'</b></td><td class="tiny">'+esc(i.desc)+'</td><td>'+btn+'</td></tr>';
+  }).join('') : '<tr><td colspan="5"><div class="empty"><span class="ei">✓</span>没有待处理问题。</div></td></tr>';
+}
+function handleIssue(id){
+  const i = ISSUES.find(x=>x.id===id); if(!i) return;
+  if(i.id === 'R-051'){ go('mapping'); toast('info','R-051 需在数据构建中执行存量迁移，已定位到任务列表'); return; }
+  go(i.go);
+  toast('info','已定位到 ' + PAGE_META[i.go][0] + '，完成对应修改后此问题自动关闭');
+}
+function runGate(){
+  if(S.gateRunning) return;
+  S.gateRunning = true;
+  const btn = document.getElementById('btnRunGate');
+  if(btn){ btn.disabled = true; btn.textContent = '运行中 0%'; }
+  let p = 0;
+  const timer = setInterval(function(){
+    p += 25;
+    if(btn) btn.textContent = '运行中 ' + p + '%';
+    if(p >= 100){
+      clearInterval(timer);
+      S.gateRunning = false;
+      if(btn){ btn.disabled = false; btn.textContent = '重新运行'; }
+      const gt = document.getElementById('gateTime');
+      if(gt) gt.textContent = '刚刚运行 · 18 项规则';
+      renderGate();
+      toast(gatePass() ? 'ok' : 'bad', gatePass() ? '门禁运行完成：18 / 18 通过' : ('门禁运行完成：' + failCount() + ' 项失败，已阻止发布'));
+    }
+  }, 160);
+}
+function autoFix(){
+  const i = ISSUES.find(x=>x.id==='R-041' && !x.resolved);
+  if(!i){ toast('info','没有可自动修复的安全项（仅命名、单位等可逆问题会自动修复）'); return; }
+  i.resolved = true;
+  renderGate(); renderProps();
+  toast('ok','已修复 1 项安全项：rated_power → ratedPower，已记入变更日志');
+}
+
+/* ================== 评审与发布 ================== */
+function setDiff(type, btn){
+  S.diffFilter = type;
+  if(btn && btn.parentElement) btn.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  if(btn) btn.setAttribute('aria-pressed','true');
+  renderDiff();
+}
+function renderDiff(){
+  const box = document.getElementById('diffList'); if(!box) return;
+  const list = DIFFS.filter(d=>S.diffFilter==='all' || d.t===S.diffFilter);
+  const map = {add:['新增','green','+'], mod:['修改','amber','~'], del:['删除','red','−']};
+  box.innerHTML = list.map(d=>{
+    const m = map[d.t];
+    return '<div class="row" style="align-items:flex-start;padding:7px 10px;border-bottom:1px solid var(--line-2);gap:8px">'+
+      '<span class="chip '+m[1]+'" style="margin-top:1px">'+m[2]+' '+m[0]+'</span>'+
+      '<div style="min-width:0"><div class="mono" style="font-size:10.5px;font-weight:600">'+esc(d.obj)+'</div>'+
+      '<div class="tiny muted">'+esc(d.desc)+'</div></div></div>';
+  }).join('') || '<div class="empty">当前筛选下没有变更。</div>';
+}
+function approveReview(){
+  if(S.approved) return;
+  S.approved = true;
+  const st = document.getElementById('reviewState');
+  if(st){ st.textContent = '已批准'; st.className = 'chip green'; }
+  const dr = document.getElementById('dataReview'); if(dr) dr.textContent = '李明 已批准';
+  const ds = document.getElementById('dataReviewState'); if(ds){ ds.textContent = '已批准'; ds.className = 'chip green'; }
+  const b = document.getElementById('btnApprove'); if(b){ b.disabled = true; b.textContent = '已批准'; }
+  renderGate();
+  toast('ok', gatePass() ? '评审组已全部批准，可发布 v1.3.0' : '已批准，但门禁仍未通过，发布按钮保持禁用');
+}
+function publish(){
+  if(S.published) return;
+  if(!gatePass()){ toast('bad','门禁未通过，无法发布。请先修复失败项'); return; }
+  if(!S.approved){ toast('bad','仍有评审组未批准，无法发布'); return; }
+  S.published = true;
+  const st = document.getElementById('reviewState');
+  if(st){ st.textContent = '已发布'; st.className = 'chip green'; }
+  const b = document.getElementById('btnPublish'); if(b){ b.disabled = true; b.textContent = '已发布 v1.3.0'; }
+  const hint = document.getElementById('publishHint');
+  if(hint) hint.textContent = '已发布 v1.3.0（2026-11-21）· 已成为图谱构建与查询的默认语义层。';
+  const tbody = document.querySelector('[data-page="review"] .card:last-child tbody');
+  if(tbody) tbody.insertAdjacentHTML('afterbegin', '<tr><td class="mono">v1.3.0</td><td>2026-11-21</td><td>新增 14 类 / 修订 9 属性 / 提示项 2</td><td><span class="chip green">已发布</span></td></tr>');
+  const ver = document.querySelector('.nav-foot b'); if(ver) ver.textContent = 'v1.3.0';
+  toast('ok','v1.3.0 已发布：下游 3 个资产将在下次刷新时使用新语义层');
+  renderDashboard();
+}
+
+/* ================== 数据构建 ================== */
+function renderSources(){
+  const box = document.getElementById('sourceList'); if(!box) return;
+  box.innerHTML = SOURCES.map((s,i)=>{
+    const un = s.fields.filter(f=>f.tgt==='—' && f.st==='none').length;
+    return '<button class="row" style="width:100%;text-align:left;padding:7px 9px;gap:6px;font-size:11.5px;'+(S.selectedSource===i?'background:#eef4ff;color:#1639a8;font-weight:650':'')+'" onclick="selectSource('+i+')">'+
+      '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(s.name)+'</span>'+
+      (un?'<span class="chip amber">'+un+'</span>':'<span class="chip green">✓</span>')+'</button>';
+  }).join('');
+  renderMap();
+}
+function selectSource(i){
+  S.selectedSource = i;
+  renderSources();
+}
+function renderMap(){
+  const s = SOURCES[S.selectedSource]; if(!s) return;
+  const t = document.getElementById('mapTitle'); if(t) t.textContent = s.name;
+  const rc = document.getElementById('mapRows'); if(rc) rc.textContent = s.fields.length + ' 字段';
+  const body = document.getElementById('mapBody'); if(!body) return;
+  body.innerHTML = s.fields.map((f,idx)=>{
+    let st, act = '';
+    if(f.tgt === '—'){
+      if(f.st === 'ignored'){ st = '<span class="chip line">已忽略</span>'; }
+      else { st = '<span class="chip red">未映射</span>'; act = '<button class="btn sm ghost" onclick="ignoreField('+idx+')">忽略</button>'; }
+    } else if(f.st === 'warn'){ st = '<span class="chip amber">时区待确认</span>'; act = '<button class="btn sm ghost" onclick="fixField('+idx+')">确认</button>'; }
+    else { st = '<span class="chip green">已映射</span>'; }
+    return '<tr><td class="mono">'+esc(f.src)+'</td><td class="tiny muted">'+esc(f.val)+'</td>'+
+      '<td class="mono" style="font-size:10.5px">'+(f.tgt==='—'?'<span class="muted">—</span>':esc(f.tgt))+'</td>'+
+      '<td class="tiny">'+esc(f.tr||'—')+'</td><td><div class="row" style="gap:3px">'+st+act+'</div></td></tr>';
+  }).join('');
+  const un = s.fields.filter(f=>f.tgt==='—' && f.st==='none').length;
+  const chip = document.getElementById('mapWarnChip');
+  if(chip){ chip.textContent = un ? un + ' 字段未映射' : '字段全部处理'; chip.className = 'chip ' + (un?'amber':'green'); }
+}
+function ignoreField(idx){
+  const s = SOURCES[S.selectedSource]; if(!s) return;
+  s.fields[idx].st = 'ignored';
+  renderMap(); toast('info','已忽略字段并记录原因占位，可从发布说明补充');
+}
+function fixField(idx){
+  const s = SOURCES[S.selectedSource]; if(!s) return;
+  s.fields[idx].st = 'ok'; s.fields[idx].tr = 'UTC → Asia/Shanghai';
+  renderMap(); toast('ok','已确认时区转换规则，字段映射通过');
+}
+function previewSample(){
+  const box = document.getElementById('mapPreview'); if(!box) return;
+  box.hidden = false;
+  document.getElementById('mapPreviewText').innerHTML = '抽样 5 行：<b>4 条</b>符合本体约束，<b>1 条</b>因“投运日期为空”被跳过。未写入任何数据。';
+  toast('info','抽样完成，仅供校验，不写入图谱');
+}
+function materialize(){
+  const s = SOURCES[S.selectedSource]; if(!s) return;
+  const un = s.fields.filter(f=>f.tgt==='—' && f.st==='none').length;
+  if(un){ toast('bad','仍有 ' + un + ' 个字段未映射，需先映射或显式忽略'); return; }
+  const box = document.getElementById('mapPreview'); if(box){ box.hidden = false; box.className = 'note ok mt8'; document.getElementById('mapPreviewText').innerHTML = '已生成 <b>1,284 条三元组</b>，写入任务 <code>JOB-2292</code> 已排队；失败记录将保留并可重试。'; }
+  toast('ok','三元组已生成并入队，任务 JOB-2292');
+}
+
+/* ================== 实体融合 ================== */
+function renderPairs(){
+  const list = document.getElementById('pairList'); if(!list) return;
+  if(S.selectedPair >= PAIRS.length) S.selectedPair = Math.max(0, PAIRS.length-1);
+  list.innerHTML = PAIRS.length ? PAIRS.map((p,i)=>
+    '<button style="width:100%;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line-2);'+(S.selectedPair===i?'background:#eef4ff':'')+'" onclick="selectPair('+i+')">'+
+      '<div class="row" style="justify-content:space-between"><span class="tiny" style="font-weight:650">'+esc(p.a.name)+'</span><span class="chip '+(p.score>0.9?'blue':'line')+'">'+p.score.toFixed(2)+'</span></div>'+
+      '<div class="tiny muted" style="margin-top:2px">↔ '+esc(p.b.name)+'</div></button>'
+  ).join('') : '<div class="empty"><span class="ei">✓</span>本轮候选对已全部处理。</div>';
+  const cnt = document.getElementById('fusionCount');
+  if(cnt) cnt.textContent = PAIRS.length ? (PAIRS.length + ' 组待确认') : '已全部确认';
+  renderPairDetail();
+}
+function selectPair(i){ S.selectedPair = i; renderPairs(); }
+function renderPairDetail(){
+  const box = document.getElementById('pairDetail'); if(!box) return;
+  const p = PAIRS[S.selectedPair];
+  if(!p){ box.innerHTML = '<div class="empty"><span class="ei">✓</span>没有待确认的候选对，图谱实体已收敛。</div>'; return; }
+  const keys = p.a.props.map(x=>x[0]);
+  p.b.props.forEach(x=>{ if(keys.indexOf(x[0])<0) keys.push(x[0]); });
+  const rows = keys.map(k=>{
+    const va = (p.a.props.find(x=>x[0]===k)||[])[1] || '';
+    const vb = (p.b.props.find(x=>x[0]===k)||[])[1] || '';
+    const conflict = va && vb && va !== vb && va.replace(/[^0-9.]/g,'') !== vb.replace(/[^0-9.]/g,'');
+    return '<tr'+(conflict?' style="background:#fff8f0"':'')+'><td class="tiny muted">'+esc(k)+'</td><td class="tiny">'+esc(va||'—')+'</td><td class="tiny">'+esc(vb||'—')+'</td>'+
+      '<td>'+(conflict?'<span class="chip amber">冲突</span>':(!va?'<span class="chip green">回填</span>':'<span class="chip line">一致</span>'))+'</td></tr>';
+  }).join('');
+  box.innerHTML =
+    '<div class="row" style="justify-content:space-between;margin-bottom:6px">'+
+      '<div><div class="tiny muted">主实体（保留 IRI）</div><div class="mono" style="font-size:10.5px;font-weight:650">'+esc(p.a.iri)+'</div></div>'+
+      '<div class="tiny muted">↔</div>'+
+      '<div style="text-align:right"><div class="tiny muted">次实体（合并后停用）</div><div class="mono" style="font-size:10.5px;font-weight:650">'+esc(p.b.iri)+'</div></div>'+
+    '</div>'+
+    '<div class="scroll-x"><table class="tbl"><thead><tr><th>属性</th><th>'+esc(p.a.name)+'</th><th>'+esc(p.b.name)+'</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="note info mt8"><span class="ni">▸</span><span>匹配依据：'+esc(p.why)+'。冲突值不会自动选择，将进入人工复核队列。</span></div>'+
+    '<div class="row mt8"><button class="btn sm" onclick="keepPair()">保留两者</button>'+
+      '<button class="btn sm primary" style="margin-left:auto" onclick="mergePair()">合并为主实体</button></div>';
+  const sc = document.getElementById('pairScore'); if(sc) sc.textContent = '相似度 ' + p.score.toFixed(2);
+}
+function mergePair(){
+  if(!PAIRS.length) return;
+  const p = PAIRS[S.selectedPair];
+  PAIRS.splice(S.selectedPair, 1);
+  S.resolvedPairs++;
+  renderPairs();
+  toast('ok','已合并：'+p.a.name+' ← '+p.b.name+'（可基于版本回溯撤销）');
+  renderDashboard();
+}
+function keepPair(){
+  if(!PAIRS.length) return;
+  const p = PAIRS[S.selectedPair];
+  PAIRS.splice(S.selectedPair, 1);
+  S.resolvedPairs++;
+  renderPairs();
+  toast('info','已保留两条实体，判定记录已保存，不再重复推送');
+  renderDashboard();
+}/* ================== 图谱 ================== */
+function visibleSet(depth){
+  const adj = {};
+  GRAPH.edges.forEach(function(e){
+    (adj[e[0]] = adj[e[0]] || []).push(e[1]);
+    (adj[e[1]] = adj[e[1]] || []).push(e[0]);
+  });
+  const seen = new Set([S.graphSel]);
+  let frontier = [S.graphSel];
+  for(let d=0; d<depth; d++){
+    const next = [];
+    frontier.forEach(function(n){
+      (adj[n]||[]).forEach(function(m){ if(!seen.has(m)){ seen.add(m); next.push(m); } });
+    });
+    frontier = next;
+  }
+  return seen;
+}
+function buildGraph(){
+  const svg = document.getElementById('graphSvg'); if(!svg) return;
+  const depthEl = document.getElementById('graphDepth');
+  const depth = depthEl ? parseInt(depthEl.value,10) : 2;
+  const vis = visibleSet(depth);
+  const sel = S.graphSel;
+  let edges = '', nodes = '';
+  GRAPH.edges.forEach(function(e){
+    if(!vis.has(e[0]) || !vis.has(e[1])) return;
+    const a = GRAPH.nodes.find(n=>n.id===e[0]), b = GRAPH.nodes.find(n=>n.id===e[1]);
+    const hl = (e[0]===sel || e[1]===sel);
+    edges += '<line class="edge'+(hl?' hl':'')+'" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/>';
+    if(S.graphLabels && hl){
+      edges += '<text x="'+((a.x+b.x)/2)+'" y="'+((a.y+b.y)/2-3)+'" text-anchor="middle" style="font-size:7px;fill:#7a879b">'+e[2]+'</text>';
+    }
+  });
+  GRAPH.nodes.forEach(function(n){
+    if(!vis.has(n.id)) return;
+    const isSel = n.id === sel;
+    nodes += '<g class="node'+(isSel?' sel':'')+'" data-id="'+esc(n.id)+'">'+
+      '<circle cx="'+n.x+'" cy="'+n.y+'" r="'+(isSel ? n.r+3 : n.r)+'" fill="'+n.color+'"/>'+
+      (S.graphLabels ? '<text class="nlabel" x="'+n.x+'" y="'+(n.y+n.r+10)+'" text-anchor="middle">'+esc(n.label)+'</text>' : '')+
+      '</g>';
+  });
+  const s = S.graphScale, ox = 350*(1-s), oy = 180*(1-s);
+  svg.innerHTML = '<g transform="translate('+ox+' '+oy+') scale('+s+')">'+edges+nodes+'</g>';
+  renderEntity();
+}
+function selectGraphNode(id){
+  S.graphSel = id;
+  buildGraph();
+}
+document.addEventListener('click', function(e){
+  if(document.body.classList.contains('textmode')) return;
+  const g = e.target.closest('.graph-svg .node');
+  if(g && g.dataset.id) selectGraphNode(g.dataset.id);
+});
+function renderEntity(){
+  const n = GRAPH.nodes.find(x=>x.id===S.graphSel); if(!n) return;
+  const t = document.getElementById('entTitle'); if(t) t.textContent = n.id + ' · ' + n.type;
+  const ty = document.getElementById('entType');
+  if(ty){ ty.textContent = n.type; ty.className = 'chip ' + (n.type==='WindTurbine'?'blue':n.type==='WorkOrder'?'violet':n.type==='Nacelle'||n.type==='Gearbox'||n.type==='Blade'||n.type==='Tower'?'teal':'line'); }
+  const d = document.getElementById('entDetail');
+  if(d){
+    d.innerHTML = '<table class="tbl"><tbody>' + n.props.map(p=>'<tr><td class="tiny muted" style="width:34%">'+esc(p[0])+'</td><td class="tiny"><b>'+esc(p[1])+'</b></td></tr>').join('') + '</tbody></table>';
+  }
+  const nb = document.getElementById('entNeighbors');
+  if(nb){
+    const rel = [];
+    GRAPH.edges.forEach(function(e){
+      if(e[0]===n.id) rel.push([e[2], e[1], '出']);
+      else if(e[1]===n.id) rel.push([e[2], e[0], '入']);
+    });
+    nb.innerHTML = rel.length ? rel.map(function(r){
+      return '<button style="width:100%;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line-2)" onclick="selectGraphNode(\''+esc(r[1])+'\')">'+
+        '<div class="tiny" style="font-weight:600">'+esc(r[1])+'</div>'+
+        '<div class="tiny muted">'+esc(r[0])+' · '+r[2]+'边</div></button>';
+    }).join('') : '<div class="empty">该实体暂无邻域边。</div>';
+  }
+}
+function searchGraph(){
+  const q = ((document.getElementById('graphSearch')||{}).value||'').trim().toLowerCase();
+  if(!q){ go('graph',{quiet:true}); return; }
+  const n = GRAPH.nodes.find(x=>x.id.toLowerCase().indexOf(q)>=0 || x.type.toLowerCase().indexOf(q)>=0);
+  if(n){ S.graphSel = n.id; buildGraph(); toast('ok','已定位 '+n.id+'，展开 2 跳邻域'); }
+  else { toast('bad','未找到匹配实体，试试“WT-2019”或“WorkOrder”'); }
+}
+function toggleGraphMode(){
+  S.graphMode = S.graphMode === 'explore' ? 'impact' : 'explore';
+  const card = document.getElementById('impactCard');
+  const btn = document.getElementById('btnGraphMode');
+  if(card) card.hidden = S.graphMode !== 'impact';
+  if(btn) btn.textContent = S.graphMode === 'impact' ? '返回探索' : '影响分析';
+  if(S.graphMode === 'impact') toast('info','影响分析：该实体的语义变更将波及 3 项下游资产');
+}
+function zoomGraph(k){
+  S.graphScale = Math.min(1.8, Math.max(0.55, S.graphScale * k));
+  buildGraph();
+}
+function resetGraph(){
+  S.graphScale = 1; S.graphSel = 'WT-2019-0417'; S.graphLabels = true;
+  const b = document.getElementById('btnLabels'); if(b) b.setAttribute('aria-pressed','true');
+  buildGraph(); toast('info','视图已复位');
+}
+function toggleLabels(btn){
+  S.graphLabels = !S.graphLabels;
+  if(btn) btn.setAttribute('aria-pressed', S.graphLabels ? 'true' : 'false');
+  buildGraph();
+}
+function runQuery(){
+  const box = document.getElementById('queryResult'); if(!box) return;
+  box.innerHTML = '<div class="scroll-x"><table class="tbl"><thead><tr><th>?wt</th><th>?power</th><th>所属风场</th></tr></thead><tbody>'+
+    '<tr><td class="mono">wt:WT-2021-0882</td><td>8000</td><td>张北一期</td></tr>'+
+    '<tr><td class="mono">wt:WT-2021-0883</td><td>8000</td><td>张北一期</td></tr>'+
+    '<tr><td class="mono">wt:WT-2022-0107</td><td>6500</td><td>张北二期</td></tr>'+
+    '</tbody></table></div><div class="tiny muted mt8">3 条结果 · 耗时 42 ms · ' + (S.published ? '语义层 v1.3.0' : '语义层 v1.2.0（发布后将切换到 v1.3.0）') + '</div>';
+  toast('ok','查询完成：3 条结果');
+}
+
+/* ================== 模态框 ================== */
+function openModal(title, fields, onOk){
+  closeModal();
+  const mask = document.createElement('div');
+  mask.className = 'modal-mask';
+  mask.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'+
+    '<div class="modal-h"><h4>'+esc(title)+'</h4><button aria-label="关闭" onclick="closeModal()">✕</button></div>'+
+    '<div class="modal-b">'+fields.map(function(f){
+      return '<div class="field"><label for="'+f.id+'">'+esc(f.label)+'</label>'+
+        (f.type==='textarea'
+          ? '<textarea class="inp" id="'+f.id+'" rows="2" style="height:auto;padding:6px 8px;resize:vertical">'+esc(f.value||'')+'</textarea>'
+          : '<input class="inp" id="'+f.id+'" value="'+esc(f.value||'')+'">')+'</div>';
+    }).join('')+'</div>'+
+    '<div class="modal-f"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" id="modalOk">确认创建</button></div></div>';
+  document.body.appendChild(mask);
+  const ok = mask.querySelector('#modalOk');
+  ok.onclick = function(){ if(onOk() === false) return; closeModal(); };
+  mask.addEventListener('click', function(e){ if(e.target === mask) closeModal(); });
+  const first = mask.querySelector('input,textarea'); if(first) first.focus();
+}
+function closeModal(){ document.querySelectorAll('.modal-mask').forEach(function(m){ m.remove(); }); }
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal(); });
+
+/* ================== 初始化 ================== */
+(function init(){
+  const names = {overview:'1 · 概览', design:'2 · 设计', detail:'3 · 需求详情', rules:'4 · 规则'};
+  document.querySelectorAll('.doc-pane').forEach(function(p){
+    const h = document.createElement('h3');
+    h.className = 'doc-tab-title';
+    h.textContent = names[p.dataset.pane] || '';
+    p.insertBefore(h, p.firstChild);
+  });
+  go('dashboard', {quiet:true});
+  renderGlossary();
+  renderTree(); renderClassDetail();
+  renderProps();
+  renderGate();
+  renderDiff();
+  renderSources();
+  renderPairs();
+  buildGraph();
+  if(location.hash === '#text') setMode('text');
+})();
+</script>
+</body>
+</html>
